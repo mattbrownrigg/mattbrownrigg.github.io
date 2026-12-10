@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import DecoSkyline from '../components/DecoSkyline.astro';
 import { Image } from 'astro:assets';
 import headshot from '../media/matthew_brownrigg.jpg';
 import heroHeadshot from '../media/headshot_hero.webp';
@@ -10,7 +11,6 @@ import heroHeadshot from '../media/headshot_hero.webp';
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order,
 );
-
 ---
 
 <Layout
@@ -23,49 +23,66 @@ const projects = (await getCollection('projects')).sort(
 
 
   <!-- ─── Hero ──────────────────────────────────────── -->
+
   <section class="hero" aria-label="Introduction">
-    <div class="hero-inner">
       <div class="hero-text">
+        <div class="hero-portrait">
+          <Image
+            src={heroHeadshot}
+            alt="Matthew Brownrigg"
+            class="hero-portrait-img"
+            width={400}
+            widths={[112, 208, 400]}
+            sizes="(max-width: 768px) 104px, clamp(64px, 13vw, 200px)"
+            quality={70}
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
         <h1 class="hero-name">
           <span>Matthew</span>
           <span>Brownrigg</span>
         </h1>
-        <svg class="hero-rule" viewBox="0 0 120 10" aria-hidden="true">
-          <path d="M0 5H50M70 5H120" />
-          <path d="M60 0L65 5L60 10L55 5Z" />
-        </svg>
-        <p class="hero-role">ML Engineer &amp; NLP Researcher at Johns Hopkins University</p>
-        <div class="hero-links">
-          <a href="/work/" class="hero-cta">View work</a>
-          <a href="/resume/" class="hero-link">Résumé</a>
-        </div>
+        <div class="hero-rule" aria-hidden="true"></div>
+        <p class="hero-role"><span class="hero-prompt" aria-hidden="true">//</span>ML Engineer &amp; NLP Researcher</p>
+        <p class="hero-tagline"><span class="hero-prompt" aria-hidden="true">&gt;</span>Researching intelligent systems.<span class="hero-cursor" aria-hidden="true"></span></p>
+        <a href="/work/" class="hero-cta">
+          View Work
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+            <path d="M2 6.5h9M7 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
       </div>
-      <Image
-        src={heroHeadshot}
-        alt="Matthew Brownrigg"
-        class="hero-photo"
-        width={600}
-        widths={[240, 400, 600]}
-        sizes="(max-width: 768px) 160px, 300px"
-        quality={75}
-        loading="eager"
-        fetchpriority="high"
-      />
-    </div>
+      <div class="hero-visual" aria-hidden="true">
+        <DecoSkyline />
+      </div>
+      <a href="#work" class="hero-scroll" aria-label="Scroll to Selected Work">
+        <svg width="28" height="14" viewBox="0 0 28 14" fill="none" aria-hidden="true">
+          <path d="M2 2l12 10L26 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
   </section>
+
 
 
   <!-- ─── Selected Work ─────────────────────────────── -->
   <section class="section" id="work" aria-labelledby="work-heading">
     <div class="section-inner">
-      <h2 class="section-label" id="work-heading">Selected Work</h2>
+      <h2 class="work-heading" id="work-heading">Selected Work</h2>
       <ol class="work-list" role="list">
         {
           projects.map((p) => (
             <li class="work-item">
-              <a href={`/work/${p.id}/`} class="work-link">
-                <span class="work-title">{p.data.shortTitle ?? p.data.title}</span>
-                <span class="work-year">{p.data.year}</span>
+              <a
+                href={`/work/${p.id}/`}
+                class="work-link"
+                aria-label={`${p.data.title} — ${p.data.category}, ${p.data.year}`}
+              >
+                <span class="work-title">{p.data.title}</span>
+                <span class="work-meta">
+                  <span class="work-category">{p.data.category}</span>
+                  <span class="work-year">{p.data.year}</span>
+                </span>
               </a>
             </li>
           ))
@@ -75,31 +92,39 @@ const projects = (await getCollection('projects')).sort(
   </section>
 
 
-  <!-- ─── About ─────────────────────────────────────── -->
-  <section class="section" id="about" aria-labelledby="about-heading">
+  <!-- ─── About (dark section) ──────────────────────── -->
+  <section class="section section--dark" id="about" aria-labelledby="about-heading">
     <div class="section-inner">
-      <h2 class="section-label" id="about-heading">About</h2>
       <div class="about-layout">
-        <div class="about-body">
-          <p>
-            I work in Machine Learning and Natural Language Processing, researching
-            LLM inference-time reasoning and multi-agent systems with
-            <a href="https://danielkhashabi.com/" target="_blank" rel="noopener noreferrer">Dr. Daniel Khashabi</a>
-            at the Intelligence Amplification Lab, Johns Hopkins University.
-          </p>
-          <p>
-            Based in Baltimore. <a href="https://www.linkedin.com/in/matthewbrownrigg/" target="_blank" rel="noopener noreferrer">Looking for work.</a>
-          </p>
+        <div class="about-content">
+          <h2 class="about-heading" id="about-heading">About</h2>
+          <div class="about-body">
+            <p>
+              I work in Machine Learning and Natural Language Processing. Researching
+              LLM inference-time reasoning and Multi-agent Systems with <a class="about-link" href="https://danielkhashabi.com/" target="_blank" rel="noopener noreferrer">Dr. Daniel Khashabi</a>
+              at the Intelligence Amplification Lab in Johns Hopkins University. I design databases and
+              neural networks across separate disciplines.
+            </p>
+            <p class="about-body">
+              Based in Baltimore, working globally.
+            </p>
+            <a href="https://www.linkedin.com/in/matthewbrownrigg/" class="about-link" target="_blank" rel="noopener noreferrer">
+              Looking for work.
+            </a>
+          </div>
         </div>
-        <Image
-          src={headshot}
-          alt="Matthew Brownrigg"
-          class="about-portrait"
-          width={520}
-          widths={[120, 240, 360, 520]}
-          sizes="(max-width: 600px) 120px, 220px"
-          quality={65}
-        />
+        <div class="about-portrait-wrap">
+          <Image
+            src={headshot}
+            alt="Matthew Brownrigg"
+            class="about-portrait"
+            width={520}
+            height={780}
+            widths={[120, 240, 360, 520]}
+            sizes="(max-width: 768px) clamp(100px, 28vw, 140px), clamp(180px, 20vw, 260px)"
+            quality={60}
+          />
+        </div>
       </div>
     </div>
   </section>
