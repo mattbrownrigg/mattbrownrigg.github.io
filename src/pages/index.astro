@@ -9,6 +9,14 @@ import heroHeadshot from '../media/headshot_hero.webp';
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order,
 );
+
+// Art deco sunburst: thin rays fanning above the portrait arch.
+const sunburst = Array.from({ length: 25 }, (_, i) => {
+  const a = Math.PI + (Math.PI * i) / 24;
+  const r0 = 62, r1 = i % 2 ? 76 : 86;
+  const p = (r: number) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+  return `M${p(r0)}L${p(r1)}`;
+}).join('');
 ---
 
 <Layout
@@ -23,22 +31,41 @@ const projects = (await getCollection('projects')).sort(
   <!-- ─── Hero ──────────────────────────────────────── -->
   <section class="hero" aria-label="Introduction">
     <div class="hero-inner">
-      <Image
-        src={heroHeadshot}
-        alt="Matthew Brownrigg"
-        class="hero-portrait"
-        width={400}
-        widths={[112, 208, 400]}
-        sizes="(max-width: 600px) 88px, 120px"
-        quality={70}
-        loading="eager"
-        fetchpriority="high"
-      />
-      <h1 class="hero-name">Matthew Brownrigg</h1>
-      <p class="hero-role">ML Engineer &amp; NLP Researcher at Johns Hopkins University</p>
-      <div class="hero-links">
-        <a href="/work/" class="hero-cta">View work</a>
-        <a href="/resume/" class="hero-link">Résumé</a>
+      <div class="hero-text">
+        <h1 class="hero-name">
+          <span>Matthew</span>
+          <span>Brownrigg</span>
+        </h1>
+        <svg class="hero-rule" viewBox="0 0 120 10" aria-hidden="true">
+          <path d="M0 5H50M70 5H120" />
+          <path d="M60 0L65 5L60 10L55 5Z" />
+        </svg>
+        <p class="hero-role">ML Engineer &amp; NLP Researcher at Johns Hopkins University</p>
+        <div class="hero-links">
+          <a href="/work/" class="hero-cta">View work</a>
+          <a href="/resume/" class="hero-link">Résumé</a>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <svg class="hero-sunburst" viewBox="-100 -100 200 100" aria-hidden="true">
+          <path d={sunburst} />
+          <path d="M-58 0A58 58 0 0 1 58 0" />
+        </svg>
+        <div class="hero-arch">
+          <Image
+            src={heroHeadshot}
+            alt="Matthew Brownrigg"
+            class="hero-portrait"
+            width={400}
+            widths={[200, 400, 600]}
+            sizes="(max-width: 768px) 180px, 280px"
+            quality={72}
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="hero-plinth" aria-hidden="true"></div>
       </div>
     </div>
   </section>
