@@ -5,9 +5,9 @@
 
 :root {
   /* ── Surfaces: warm off-white ── */
-  --color-bg:          oklch(0.972 0.014 82);   /* off-white with a tinge of beige */
-  --color-surface:     oklch(0.948 0.018 82);   /* slightly deeper, for plates */
-  --color-hairline:    oklch(0.885 0.018 82);   /* soft separator */
+  --color-bg:          oklch(0.962 0.021 80);   /* off-white, lightly beige */
+  --color-surface:     oklch(0.938 0.025 80);   /* slightly deeper, for plates */
+  --color-hairline:    oklch(0.875 0.024 80);   /* soft separator */
 
   /* ── Text ── */
   --color-ink:         oklch(0.20 0.012 80);    /* warm near-black */
@@ -118,7 +118,7 @@ ol, ul { list-style: none; }
   align-items: center;
   justify-content: space-between;
   padding: var(--sp-5) max(var(--page-pad), (100% - var(--max-w)) / 2);
-  background: oklch(0.972 0.014 82 / 0.92);
+  background: oklch(0.962 0.021 80 / 0.92);
   border-bottom: 1px solid var(--color-hairline);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -160,77 +160,13 @@ ol, ul { list-style: none; }
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .hero {
-  padding: calc(var(--sp-16) + 3.5rem) var(--page-pad) var(--sp-16);
-  overflow: hidden;
+  padding: calc(var(--sp-24) + 3.5rem) var(--page-pad) var(--sp-16);
 }
 
 .hero-inner {
   max-width: var(--max-w);
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: var(--sp-16);
   animation: rise-in 600ms var(--ease-out-expo) both;
-}
-
-/* Portrait in an arched frame, a gold sunburst fanning behind it */
-.hero-art {
-  --w: clamp(200px, 22vw, 280px);
-  position: relative;
-  width: var(--w);
-  margin: calc(var(--w) * 0.5) clamp(0px, 4vw, 3rem) 0 0;
-}
-
-.hero-sunburst {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--w) / 2);
-  width: calc(var(--w) * 2);
-  translate: -50% -100%;
-  max-width: none;
-  overflow: visible;
-  fill: none;
-  stroke: var(--color-accent);
-  stroke-width: 0.5;
-  vector-effect: non-scaling-stroke;
-  opacity: 0.75;
-}
-
-.hero-sunburst path { vector-effect: non-scaling-stroke; }
-
-.hero-arch {
-  position: relative;
-  aspect-ratio: 3 / 4;
-  border-radius: 999px 999px 0 0;
-  outline: 1px solid var(--color-accent);
-  outline-offset: 8px;
-}
-
-.hero-portrait {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: center 30%;
-  border-radius: inherit;
-}
-
-/* Stepped base under the arch */
-.hero-plinth {
-  height: 9px;
-  margin: 8px -20px 0;
-  border-top: 1px solid var(--color-accent);
-  border-bottom: 1px solid var(--color-accent);
-}
-
-.hero-plinth::after {
-  content: '';
-  display: block;
-  height: 1px;
-  margin: 13px -16px 0;
-  background: var(--color-accent);
-  opacity: 0.6;
 }
 
 .hero-name {
@@ -372,7 +308,26 @@ ol, ul { list-style: none; }
    ABOUT
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
+.about-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-16);
+}
+
 .about-body { max-width: 60ch; }
+
+.about-portrait {
+  flex: none;
+  width: clamp(160px, 18vw, 220px);
+  height: clamp(160px, 18vw, 220px);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  outline: 1px solid var(--color-accent);
+  outline-offset: 6px;
+  margin-right: 6px;
+}
 
 .about-body p {
   font-family: var(--font-body);
@@ -474,11 +429,6 @@ ol, ul { list-style: none; }
    RESPONSIVE
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-@media (max-width: 768px) {
-  .hero-inner { grid-template-columns: 1fr; gap: var(--sp-12); }
-  .hero-art { --w: 168px; order: -1; justify-self: center; margin: var(--sp-16) 0 0; }
-}
-
 @media (max-width: 600px) {
   /* Name on its own row, links spread beneath, so both stay legible. */
   .site-nav {
@@ -492,6 +442,8 @@ ol, ul { list-style: none; }
   .nav-links a { font-size: 0.75rem; letter-spacing: 0.1em; }
 
   .hero { padding-top: calc(var(--sp-16) + 5rem); padding-bottom: var(--sp-12); }
+  .about-layout { flex-direction: column-reverse; align-items: flex-start; gap: var(--sp-8); }
+  .about-portrait { width: 120px; height: 120px; margin: 6px; }
   .section { padding-top: var(--sp-10); padding-bottom: var(--sp-12); }
 
   .footer-inner { flex-direction: column; align-items: flex-start; }

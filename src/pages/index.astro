@@ -4,19 +4,12 @@ import Layout from '../layouts/Layout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { Image } from 'astro:assets';
-import heroHeadshot from '../media/headshot_hero.webp';
+import headshot from '../media/matthew_brownrigg.jpg';
 
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order,
 );
 
-// Art deco sunburst: thin rays fanning above the portrait arch.
-const sunburst = Array.from({ length: 25 }, (_, i) => {
-  const a = Math.PI + (Math.PI * i) / 24;
-  const r0 = 62, r1 = i % 2 ? 76 : 86;
-  const p = (r: number) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
-  return `M${p(r0)}L${p(r1)}`;
-}).join('');
 ---
 
 <Layout
@@ -46,27 +39,6 @@ const sunburst = Array.from({ length: 25 }, (_, i) => {
           <a href="/resume/" class="hero-link">Résumé</a>
         </div>
       </div>
-
-      <div class="hero-art">
-        <svg class="hero-sunburst" viewBox="-100 -100 200 100" aria-hidden="true">
-          <path d={sunburst} />
-          <path d="M-58 0A58 58 0 0 1 58 0" />
-        </svg>
-        <div class="hero-arch">
-          <Image
-            src={heroHeadshot}
-            alt="Matthew Brownrigg"
-            class="hero-portrait"
-            width={400}
-            widths={[200, 400, 600]}
-            sizes="(max-width: 768px) 180px, 280px"
-            quality={72}
-            loading="eager"
-            fetchpriority="high"
-          />
-        </div>
-        <div class="hero-plinth" aria-hidden="true"></div>
-      </div>
     </div>
   </section>
 
@@ -95,16 +67,27 @@ const sunburst = Array.from({ length: 25 }, (_, i) => {
   <section class="section" id="about" aria-labelledby="about-heading">
     <div class="section-inner">
       <h2 class="section-label" id="about-heading">About</h2>
-      <div class="about-body">
-        <p>
-          I work in Machine Learning and Natural Language Processing, researching
-          LLM inference-time reasoning and multi-agent systems with
-          <a href="https://danielkhashabi.com/" target="_blank" rel="noopener noreferrer">Dr. Daniel Khashabi</a>
-          at the Intelligence Amplification Lab, Johns Hopkins University.
-        </p>
-        <p>
-          Based in Baltimore. <a href="https://www.linkedin.com/in/matthewbrownrigg/" target="_blank" rel="noopener noreferrer">Looking for work.</a>
-        </p>
+      <div class="about-layout">
+        <div class="about-body">
+          <p>
+            I work in Machine Learning and Natural Language Processing, researching
+            LLM inference-time reasoning and multi-agent systems with
+            <a href="https://danielkhashabi.com/" target="_blank" rel="noopener noreferrer">Dr. Daniel Khashabi</a>
+            at the Intelligence Amplification Lab, Johns Hopkins University.
+          </p>
+          <p>
+            Based in Baltimore. <a href="https://www.linkedin.com/in/matthewbrownrigg/" target="_blank" rel="noopener noreferrer">Looking for work.</a>
+          </p>
+        </div>
+        <Image
+          src={headshot}
+          alt="Matthew Brownrigg"
+          class="about-portrait"
+          width={520}
+          widths={[120, 240, 360, 520]}
+          sizes="(max-width: 600px) 120px, 220px"
+          quality={65}
+        />
       </div>
     </div>
   </section>
