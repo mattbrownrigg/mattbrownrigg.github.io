@@ -160,13 +160,26 @@ ol, ul { list-style: none; }
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .hero {
-  padding: calc(var(--sp-24) + 3.5rem) var(--page-pad) var(--sp-16);
+  padding: calc(var(--sp-20) + 3.5rem) var(--page-pad) var(--sp-16);
 }
 
 .hero-inner {
   max-width: var(--max-w);
   margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-16);
   animation: rise-in 600ms var(--ease-out-expo) both;
+}
+
+.hero-photo {
+  flex: none;
+  width: clamp(220px, 22vw, 300px);
+  aspect-ratio: 4 / 5;
+  height: auto;
+  object-fit: cover;
+  object-position: center 30%;
 }
 
 .hero-name {
@@ -428,6 +441,11 @@ ol, ul { list-style: none; }
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    RESPONSIVE
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+@media (max-width: 768px) {
+  .hero-inner { flex-direction: column-reverse; align-items: flex-start; gap: var(--sp-8); }
+  .hero-photo { width: 160px; }
+}
 
 @media (max-width: 600px) {
   /* Name on its own row, links spread beneath, so both stay legible. */

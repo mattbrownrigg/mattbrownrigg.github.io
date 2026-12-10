@@ -5,6 +5,7 @@ import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { Image } from 'astro:assets';
 import headshot from '../media/matthew_brownrigg.jpg';
+import heroHeadshot from '../media/headshot_hero.webp';
 
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order,
@@ -39,6 +40,17 @@ const projects = (await getCollection('projects')).sort(
           <a href="/resume/" class="hero-link">Résumé</a>
         </div>
       </div>
+      <Image
+        src={heroHeadshot}
+        alt="Matthew Brownrigg"
+        class="hero-photo"
+        width={600}
+        widths={[240, 400, 600]}
+        sizes="(max-width: 768px) 160px, 300px"
+        quality={75}
+        loading="eager"
+        fetchpriority="high"
+      />
     </div>
   </section>
 
