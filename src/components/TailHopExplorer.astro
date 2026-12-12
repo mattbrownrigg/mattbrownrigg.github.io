@@ -1,20 +1,10 @@
 ---
 /* ──────────────────────────────────────────────────────────────
-   TAILHOP — the interactive companion to the long-tail reasoning
-   project. A static page: the explorer reads public/tailhop/data/*.json
-   (written by `python -m comptail.analysis.site build` in the comptail
-   repo) and renders client-side. Leave a link empty to hide it.
+   TAILHOP EXPLORER — the interactive half of /work/tailhop/, shown
+   below the case study's overview. It reads public/work/tailhop/data/
+   *.json (written by `python -m comptail.analysis.site build` in the
+   comptail repo) and renders client-side.
    ────────────────────────────────────────────────────────────── */
-import Layout from '../layouts/Layout.astro';
-import SiteNav from '../components/SiteNav.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-
-const LINKS = {
-  paper: '',
-  dataset: 'https://huggingface.co/datasets/jhu-clsp/tailhop',
-  code: 'https://github.com/mattbrownrigg/comptail',
-};
-
 const CODE = `from datasets import load_dataset
 
 test = load_dataset("jhu-clsp/tailhop", "eval", split="test")
@@ -28,175 +18,134 @@ const BIB = `@misc{brownrigg2026tailhop,
 }`;
 ---
 
-<Layout
-  title="TailHop — Matthew Brownrigg"
-  description="TailHop: 6.8M multi-hop Wikidata questions with the popularity of every entity on the chain. Explore how language models fail on long-tail knowledge."
->
-  <SiteNav current="work" />
+<div class="th">
+  <dl class="th-figs">
+    <div><dt>6.82M</dt><dd>questions, 2 to 12 hops</dd></div>
+    <div><dt>31%</dt><dd>GPT-6-Astra accuracy on the rarest decade, against 84% on the most popular</dd></div>
+    <div><dt>15,500</dt><dd>evaluation questions, 250 in each hops × decade cell</dd></div>
+  </dl>
 
-  <main class="th">
-    <header class="page-head th-head">
-      <a href="/work/long-tailed-compositional-reasoning/" class="case-back">← Case study</a>
-      <h1 class="page-title">TailHop</h1>
-      <p class="intro-role">
-        <span class="prompt" aria-hidden="true">//</span>Can more reasoning overcome long-tail knowledge gaps?
-      </p>
-      <p class="th-authors">Matthew Brownrigg, Arda Uzunoğlu, Daniel Khashabi <span>· Johns Hopkins University</span></p>
-      <p class="page-lede">
-        <strong>TailHop</strong> is 6.8 million Wikidata questions of 2 to 12 hops, with the English
-        Wikipedia popularity of every entity on every chain. We use it to separate how rare a
-        question is from how many facts it composes, then evaluate open-weight and frontier models
-        at every reasoning-effort setting they offer.
-      </p>
-      <p class="page-lede">
-        Accuracy falls with popularity for every model. More reasoning helps mainly on popular
-        questions, which widens the gap to the tail. In the tail, models are missing the facts
-        rather than failing to compose them. Web search is the only intervention we tested that
-        helps across the whole popularity range.
-      </p>
-      {
-        (LINKS.paper || LINKS.dataset || LINKS.code) && (
-          <div class="intro-links-wrap">
-            <ul class="intro-links" role="list">
-              {LINKS.paper && <li><a href={LINKS.paper}>Paper</a></li>}
-              {LINKS.dataset && <li><a href={LINKS.dataset} rel="noopener noreferrer">Dataset</a></li>}
-              {LINKS.code && <li><a href={LINKS.code} rel="noopener noreferrer">Code</a></li>}
-            </ul>
-          </div>
-        )
-      }
-    </header>
+  <!-- ─── Accuracy map ─────────────────────────────── -->
+  <section class="th-section" id="map" aria-labelledby="map-heading">
+    <h2 class="section-label section-label--mark" id="map-heading">
+      <span class="section-mark" aria-hidden="true">§</span>Accuracy by depth and popularity
+    </h2>
+    <div class="th-controls">
+      <label class="th-f">Model<select id="m-model"></select></label>
+      <div class="th-f"><span>Effort</span><div class="th-seg" id="m-effort"></div></div>
+      <label class="th-f">Show<select id="m-metric">
+        <option value="acc">Accuracy</option>
+        <option value="declined">Declined to answer</option>
+        <option value="none">No answer produced</option>
+        <option value="tok">Median reasoning tokens</option>
+        <option value="gain">Gain from search (points)</option>
+      </select></label>
+    </div>
+    <div class="th-map" id="m-grid" aria-live="polite"><p class="th-progress">Loading results…</p></div>
+    <div class="th-axis"><span>← rarer</span><span>Popularity: geometric-mean pageviews of the chain</span><span>more popular →</span></div>
+    <div class="th-scale" id="m-scale"></div>
+    <p class="th-note" id="m-note">Click a cell to browse its questions and every model’s answers.</p>
+  </section>
 
-    <dl class="th-figs">
-      <div><dt>6.82M</dt><dd>questions, 2 to 12 hops</dd></div>
-      <div><dt>31%</dt><dd>GPT-6-Astra accuracy on the rarest decade, against 84% on the most popular</dd></div>
-      <div><dt>15,500</dt><dd>evaluation questions, 250 in each hops × decade cell</dd></div>
-    </dl>
-
-    <!-- ─── Accuracy map ─────────────────────────────── -->
-    <section class="th-section" id="map" aria-labelledby="map-heading">
-      <h2 class="section-label section-label--mark" id="map-heading">
-        <span class="section-mark" aria-hidden="true">§</span>Accuracy by depth and popularity
-      </h2>
-      <div class="th-controls">
-        <label class="th-f">Model<select id="m-model"></select></label>
-        <div class="th-f"><span>Effort</span><div class="th-seg" id="m-effort"></div></div>
-        <label class="th-f">Show<select id="m-metric">
-          <option value="acc">Accuracy</option>
-          <option value="declined">Declined to answer</option>
-          <option value="none">No answer produced</option>
-          <option value="tok">Median reasoning tokens</option>
-          <option value="gain">Gain from search (points)</option>
-        </select></label>
+  <!-- ─── Effort ───────────────────────────────────── -->
+  <section class="th-section" id="effort" aria-labelledby="effort-heading">
+    <h2 class="section-label section-label--mark" id="effort-heading">
+      <span class="section-mark" aria-hidden="true">§</span>More effort turns “I don’t know” into guesses
+    </h2>
+    <div class="th-two">
+      <div class="th-prose">
+        <p>On the rarest questions every effort level is almost always wrong, but it fails in different ways. At <code>low</code> and <code>medium</code>, Qwen3.8-27B usually says it cannot answer. At <code>xhigh</code> it nearly always commits to an answer, or keeps reasoning until it hits the token cap or a repetition loop and gives no answer at all. On popular questions, the extra effort buys a few points of accuracy.</p>
+        <p>The paper counts every non-answer as wrong. This view separates the three ways an answer can be wrong.</p>
+        <p class="th-mini">“Declined” is a keyword match on the answer text, such as “cannot determine” or “unknown”, and is applied only to wrong answers. “No answer” means the response never closed its reasoning.</p>
+        <label class="th-f th-f--block">Model<select id="e-model"></select></label>
       </div>
-      <div class="th-map" id="m-grid" aria-live="polite"><p class="th-progress">Loading results…</p></div>
-      <div class="th-axis"><span>← rarer</span><span>Popularity: geometric-mean pageviews of the chain</span><span>more popular →</span></div>
-      <div class="th-scale" id="m-scale"></div>
-      <p class="th-note" id="m-note">Click a cell to browse its questions and every model’s answers.</p>
-    </section>
-
-    <!-- ─── Effort ───────────────────────────────────── -->
-    <section class="th-section" id="effort" aria-labelledby="effort-heading">
-      <h2 class="section-label section-label--mark" id="effort-heading">
-        <span class="section-mark" aria-hidden="true">§</span>More effort turns “I don’t know” into guesses
-      </h2>
-      <div class="th-two">
-        <div class="th-prose">
-          <p>On the rarest questions every effort level is almost always wrong, but it fails in different ways. At <code>low</code> and <code>medium</code>, Qwen3.8-27B usually says it cannot answer. At <code>xhigh</code> it nearly always commits to an answer, or keeps reasoning until it hits the token cap or a repetition loop and gives no answer at all. On popular questions, the extra effort buys a few points of accuracy.</p>
-          <p>The paper counts every non-answer as wrong. This view separates the three ways an answer can be wrong.</p>
-          <p class="th-mini">“Declined” is a keyword match on the answer text, such as “cannot determine” or “unknown”, and is applied only to wrong answers. “No answer” means the response never closed its reasoning.</p>
-          <label class="th-f th-f--block">Model<select id="e-model"></select></label>
+      <div>
+        <div class="th-legend">
+          <span><i style="background:var(--th-right)"></i>Right</span>
+          <span><i style="background:var(--th-wrong)"></i>Wrong answer</span>
+          <span><i style="background:var(--th-declined)"></i>Declined</span>
+          <span><i style="background:var(--th-none)"></i>No answer</span>
         </div>
-        <div>
-          <div class="th-legend">
-            <span><i style="background:var(--th-right)"></i>Right</span>
-            <span><i style="background:var(--th-wrong)"></i>Wrong answer</span>
-            <span><i style="background:var(--th-declined)"></i>Declined</span>
-            <span><i style="background:var(--th-none)"></i>No answer</span>
-          </div>
-          <div class="th-panels" id="e-panels"></div>
-        </div>
+        <div class="th-panels" id="e-panels"></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ─── Explorer ─────────────────────────────────── -->
-    <section class="th-section" id="explore" aria-labelledby="explore-heading">
-      <h2 class="section-label section-label--mark" id="explore-heading">
-        <span class="section-mark" aria-hidden="true">§</span>Explore the evaluation set
-      </h2>
-      <p class="th-text">All 15,500 questions, with their chains, the pageviews of every entity, the single-hop sub-questions, and the answer every model gave at every effort level. Open-book answers cover the 2,243-question search subset.</p>
-      <div class="th-controls">
-        <label class="th-f">Hops<select id="x-hops"><option value="0">All</option></select></label>
-        <label class="th-f">Popularity<select id="x-dec"><option value="0">All</option></select></label>
-        <label class="th-f">Model<select id="x-model"></select></label>
-        <label class="th-f">Its answers<select id="x-out">
-          <option value="all">Any</option>
-          <option value="someright">Right at some effort</option>
-          <option value="allwrong">Wrong at every effort</option>
-          <option value="flip">Right with thinking off, wrong with it on</option>
-        </select></label>
-        <label class="th-f th-f--grow">Search question, answer or chain<input type="search" id="x-q" placeholder="e.g. Mughal, spouse, Kanye" /></label>
-        <button class="th-btn" id="x-rand" type="button">Random question</button>
+  <!-- ─── Explorer ─────────────────────────────────── -->
+  <section class="th-section" id="explore" aria-labelledby="explore-heading">
+    <h2 class="section-label section-label--mark" id="explore-heading">
+      <span class="section-mark" aria-hidden="true">§</span>Explore the evaluation set
+    </h2>
+    <p class="th-text">All 15,500 questions, with their chains, the pageviews of every entity, the single-hop sub-questions, and the answer every model gave at every effort level. Open-book answers cover the 2,243-question search subset.</p>
+    <div class="th-controls">
+      <label class="th-f">Hops<select id="x-hops"><option value="0">All</option></select></label>
+      <label class="th-f">Popularity<select id="x-dec"><option value="0">All</option></select></label>
+      <label class="th-f">Model<select id="x-model"></select></label>
+      <label class="th-f">Its answers<select id="x-out">
+        <option value="all">Any</option>
+        <option value="someright">Right at some effort</option>
+        <option value="allwrong">Wrong at every effort</option>
+        <option value="flip">Right with thinking off, wrong with it on</option>
+      </select></label>
+      <label class="th-f th-f--grow">Search question, answer or chain<input type="search" id="x-q" placeholder="e.g. Mughal, spouse, Kanye" /></label>
+      <button class="th-btn" id="x-rand" type="button">Random question</button>
+    </div>
+    <p class="th-progress" id="x-prog"></p>
+    <div class="th-list" id="x-list"></div>
+    <div class="th-pager" id="x-pager"></div>
+  </section>
+
+  <!-- ─── Failures ─────────────────────────────────── -->
+  <section class="th-section" id="failures" aria-labelledby="failures-heading">
+    <h2 class="section-label section-label--mark" id="failures-heading">
+      <span class="section-mark" aria-hidden="true">§</span>How models fail
+    </h2>
+    <p class="th-text">Examples picked by hand from the runs, with excerpts of the model’s own reasoning. Each one shows a failure that a per-cell accuracy number hides: an invented bridge entity, a composition that overshoots by one hop although every hop is known, a famous name capturing the question, and reasoning that never finishes.</p>
+    <div class="th-gallery" id="f-cards"><p class="th-progress">Loading examples…</p></div>
+  </section>
+
+  <!-- ─── Data ─────────────────────────────────────── -->
+  <section class="th-section" id="data" aria-labelledby="data-heading">
+    <h2 class="section-label section-label--mark" id="data-heading">
+      <span class="section-mark" aria-hidden="true">§</span>Get the data
+    </h2>
+    <div class="th-two th-two--even">
+      <div class="th-prose">
+        <p>TailHop is on the Hugging Face Hub under CC BY 4.0, in two configurations. <code>eval</code> holds the 15,500 questions evaluated here, each with its nodes and their QIDs and pageviews, its sub-questions and the exact few-shot prompt. <code>corpus</code> holds every distinct question at every depth from 2 to 12 hops.</p>
+        <div class="th-code"><button type="button" class="th-copy" data-copy="code">Copy</button><pre id="code" set:text={CODE} /></div>
+        <p class="th-mini">Popularity is summed English Wikipedia pageviews, January 2022 to October 2026. A question’s popularity is the geometric mean over the nodes on its chain that have an article.</p>
       </div>
-      <p class="th-progress" id="x-prog"></p>
-      <div class="th-list" id="x-list"></div>
-      <div class="th-pager" id="x-pager"></div>
-    </section>
-
-    <!-- ─── Failures ─────────────────────────────────── -->
-    <section class="th-section" id="failures" aria-labelledby="failures-heading">
-      <h2 class="section-label section-label--mark" id="failures-heading">
-        <span class="section-mark" aria-hidden="true">§</span>How models fail
-      </h2>
-      <p class="th-text">Examples picked by hand from the runs, with excerpts of the model’s own reasoning. Each one shows a failure that a per-cell accuracy number hides: an invented bridge entity, a composition that overshoots by one hop although every hop is known, a famous name capturing the question, and reasoning that never finishes.</p>
-      <div class="th-gallery" id="f-cards"><p class="th-progress">Loading examples…</p></div>
-    </section>
-
-    <!-- ─── Data ─────────────────────────────────────── -->
-    <section class="th-section" id="data" aria-labelledby="data-heading">
-      <h2 class="section-label section-label--mark" id="data-heading">
-        <span class="section-mark" aria-hidden="true">§</span>Get the data
-      </h2>
-      <div class="th-two th-two--even">
-        <div class="th-prose">
-          <p>TailHop is on the Hugging Face Hub under CC BY 4.0, in two configurations. <code>eval</code> holds the 15,500 questions evaluated here, each with its nodes and their QIDs and pageviews, its sub-questions and the exact few-shot prompt. <code>corpus</code> holds every distinct question at every depth from 2 to 12 hops.</p>
-          <div class="th-code"><button type="button" class="th-copy" data-copy="code">Copy</button><pre id="code" set:text={CODE} /></div>
-          <p class="th-mini">Popularity is summed English Wikipedia pageviews, January 2022 to October 2026. A question’s popularity is the geometric mean over the nodes on its chain that have an article.</p>
-        </div>
-        <div>
-          <h3 class="th-h3">Corpus questions by depth</h3>
-          <p class="th-mini" id="d-total"></p>
-          <div class="th-bars" id="d-bars"></div>
-        </div>
+      <div>
+        <h3 class="th-h3">Corpus questions by depth</h3>
+        <p class="th-mini" id="d-total"></p>
+        <div class="th-bars" id="d-bars"></div>
       </div>
-      <div class="th-tbl">
-        <table>
-          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
-          <tbody>
-            <tr><td><code>question</code>, <code>answers</code></td><td>The composed question and its gold, the answer’s Wikidata label</td></tr>
-            <tr><td><code>answer_aliases</code></td><td>Other names accepted for the answer: Wikidata aliases and Wikipedia redirects, minus any the question or an earlier entity uses</td></tr>
-            <tr><td><code>hops</code>, <code>decade</code>, <code>pv_geomean</code></td><td>Depth, popularity decade and whole-chain popularity</td></tr>
-            <tr><td><code>nodes</code></td><td>Every entity on the chain: name, QID, Wikipedia title, aliases, pageviews</td></tr>
-            <tr><td><code>sub_questions</code></td><td>One single-hop question per hop, each naming the previous gold entity</td></tr>
-            <tr><td><code>chain</code>, <code>native</code></td><td>The relation chain, and whether the question is a truncation of a deeper chain</td></tr>
-            <tr><td><code>gold_conflict</code></td><td>Another chain renders the same text with a different gold answer</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+    </div>
+    <div class="th-tbl">
+      <table>
+        <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>question</code>, <code>answers</code></td><td>The composed question and its gold, the answer’s Wikidata label</td></tr>
+          <tr><td><code>answer_aliases</code></td><td>Other names accepted for the answer: Wikidata aliases and Wikipedia redirects, minus any the question or an earlier entity uses</td></tr>
+          <tr><td><code>hops</code>, <code>decade</code>, <code>pv_geomean</code></td><td>Depth, popularity decade and whole-chain popularity</td></tr>
+          <tr><td><code>nodes</code></td><td>Every entity on the chain: name, QID, Wikipedia title, aliases, pageviews</td></tr>
+          <tr><td><code>sub_questions</code></td><td>One single-hop question per hop, each naming the previous gold entity</td></tr>
+          <tr><td><code>chain</code>, <code>native</code></td><td>The relation chain, and whether the question is a truncation of a deeper chain</td></tr>
+          <tr><td><code>gold_conflict</code></td><td>Another chain renders the same text with a different gold answer</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-    <!-- ─── Cite ─────────────────────────────────────── -->
-    <section class="th-section" id="cite" aria-labelledby="cite-heading">
-      <h2 class="section-label section-label--mark" id="cite-heading">
-        <span class="section-mark" aria-hidden="true">§</span>Cite
-      </h2>
-      <div class="th-code"><button type="button" class="th-copy" data-copy="bib">Copy</button><pre id="bib" set:text={BIB} /></div>
-      <p class="th-mini th-colo">Data CC BY 4.0. Model answers shown here are from the paper’s runs and are not part of the released dataset.</p>
-    </section>
-  </main>
-
-  <SiteFooter />
-</Layout>
+  <!-- ─── Cite ─────────────────────────────────────── -->
+  <section class="th-section" id="cite" aria-labelledby="cite-heading">
+    <h2 class="section-label section-label--mark" id="cite-heading">
+      <span class="section-mark" aria-hidden="true">§</span>Cite
+    </h2>
+    <div class="th-code"><button type="button" class="th-copy" data-copy="bib">Copy</button><pre id="bib" set:text={BIB} /></div>
+    <p class="th-mini th-colo">Data CC BY 4.0. Model answers shown here are from the paper’s runs and are not part of the released dataset.</p>
+  </section>
+</div>
 
 <style is:global>
   /* Outcome colours and the amber sequential ramp, both checked with the
@@ -206,9 +155,7 @@ const BIB = `@misc{brownrigg2026tailhop,
     --th-wrong: #d35d31;
     --th-declined: #d8a942;
     --th-none: #82417d;
-    padding: calc(var(--sp-16) + 3.5rem) var(--page-pad) var(--sp-24);
-    max-width: calc(var(--max-w) + 2 * var(--page-pad));
-    margin: 0 auto;
+    margin-top: var(--sp-16);
   }
   .th [hidden] { display: none !important; }
   .th code {
@@ -225,23 +172,12 @@ const BIB = `@misc{brownrigg2026tailhop,
   }
   .th a:not(.case-back):hover { color: var(--color-accent-deep); }
 
-  .th-head { max-width: 46rem; }
-  .th-head .page-lede { max-width: 62ch; }
-  .th-head .page-lede + .page-lede { margin-top: var(--sp-4); }
-  .th-authors {
-    margin-top: var(--sp-5);
-    font-family: var(--font-body);
-    font-size: 1rem;
-    color: var(--color-ink);
-  }
-  .th-authors span { color: var(--color-muted); }
 
   /* Headline figures, set like a book's frontispiece table */
   .th-figs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--sp-6) var(--sp-10);
-    margin-top: var(--sp-12);
     padding: var(--sp-5) 0;
     border-top: 1px solid var(--color-hairline);
     border-bottom: 1px solid var(--color-hairline);
@@ -718,7 +654,7 @@ const BIB = `@misc{brownrigg2026tailhop,
 
 <script is:inline>
 {
-const DATA = "/tailhop/data/";
+const DATA = "/work/tailhop/data/";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SUP = {0:"⁰",1:"¹",2:"²",3:"³",4:"⁴",5:"⁵",6:"⁶",7:"⁷",8:"⁸",9:"⁹"};

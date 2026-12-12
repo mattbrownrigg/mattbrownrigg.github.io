@@ -4,6 +4,10 @@ import Layout from '../../layouts/Layout.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import Plate from '../../components/Plate.astro';
+import TailHopExplorer from '../../components/TailHopExplorer.astro';
+
+/* Interactive companions, rendered full width below a case study. */
+const EXTRAS: Record<string, typeof TailHopExplorer> = { tailhop: TailHopExplorer };
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).sort(
@@ -25,6 +29,7 @@ const { Content } = await render(project);
 
 const folio = (n: number) => `fol. ${String(n).padStart(2, '0')}`;
 const hasLink = Boolean(data.link && data.link.href !== '#');
+const Extra = EXTRAS[project.id];
 ---
 
 <Layout
@@ -111,6 +116,11 @@ const hasLink = Boolean(data.link && data.link.href !== '#');
         )
       }
 
+    </article>
+
+    {Extra && <Extra />}
+
+    <div class="case-article">
       <nav class="case-pager" aria-label="More projects">
         {
           prev ? (
@@ -133,7 +143,7 @@ const hasLink = Boolean(data.link && data.link.href !== '#');
           )
         }
       </nav>
-    </article>
+    </div>
   </main>
 
   <SiteFooter />
