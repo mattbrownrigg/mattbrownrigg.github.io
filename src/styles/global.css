@@ -194,7 +194,7 @@ ol, ul { list-style: none; }
 
 .intro {
   display: grid;
-  grid-template-columns: 1fr 13rem;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: var(--sp-16);
   align-items: start;
   animation: rise-in 600ms var(--ease-out-expo) both;
@@ -202,18 +202,17 @@ ol, ul { list-style: none; }
 
 .intro-text { grid-column: 1; grid-row: 1; }
 
-/* Portrait medallion: ticked gold ring + diamond drop. Sits at the right
-   end; the right margin keeps the ring (10% outside the photo) inside
-   the content edge. */
+/* Portrait medallion: ticked gold ring + diamond drop. Centred both ways
+   in the right-hand column, which is as tall as the intro text. */
 .intro-portrait {
   --size: 13rem;
   position: relative;
   grid-column: 2;
   grid-row: 1;
-  justify-self: end;
+  justify-self: center;
+  align-self: center;
   width: var(--size);
   aspect-ratio: 1;
-  margin: calc(var(--size) * 0.1) calc(var(--size) * 0.1) 0 0;
 }
 
 .intro-portrait::before {
@@ -475,7 +474,7 @@ ol, ul { list-style: none; }
     row-gap: var(--sp-1);
     padding: var(--sp-5) 0;
   }
-  .intro { grid-template-columns: 1fr 10rem; gap: var(--sp-10); }
+  .intro { gap: var(--sp-10); }
   .intro-portrait { --size: 10rem; }
 }
 
@@ -489,7 +488,8 @@ ol, ul { list-style: none; }
     --size: 7rem;
     grid-column: 1;
     justify-self: start;
-    margin: 0 0 0 calc(var(--size) * 0.1);
+    align-self: start;
+    margin: calc(var(--size) * 0.1) 0 0 calc(var(--size) * 0.1);
   }
   .intro-text { grid-row: 2; }
   .home-section { margin-top: var(--sp-16); }
