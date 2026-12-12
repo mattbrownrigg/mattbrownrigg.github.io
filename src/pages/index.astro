@@ -30,10 +30,10 @@ const projects = (await getCollection('projects')).sort(
 
         <div class="intro-bio">
           <p>
-            I work in Machine Learning and Natural Language Processing, researching
+            My work spans Machine Learning and Natural Language Processing. I research
             LLM inference-time reasoning and multi-agent systems with
             <a href="https://danielkhashabi.com/" target="_blank" rel="noopener noreferrer">Dr. Daniel Khashabi</a>
-            at the Intelligence Amplification Lab at Johns Hopkins University. I design
+            at the Intelligence Amplification Lab at Johns Hopkins University, and design
             databases and neural networks across separate disciplines.
           </p>
           <p>
@@ -71,12 +71,13 @@ const projects = (await getCollection('projects')).sort(
 
     <!-- ─── Selected Work ─────────────────────────────── -->
     <section class="home-section" id="work" aria-labelledby="work-heading">
-      <h2 class="section-label" id="work-heading">Selected Work</h2>
+      <h2 class="section-label section-label--mark" id="work-heading"><span class="section-mark" aria-hidden="true">§</span>Selected Work</h2>
       <ol class="work-list" role="list">
         {
           projects.map((p) => (
             <li class="work-item">
               <a href={`/work/${p.id}/`} class="work-link">
+                <span class="work-folio" aria-hidden="true">fol. {String(p.data.order).padStart(2, '0')}</span>
                 <span class="work-title">{p.data.title}</span>
                 <span class="work-year">{p.data.year}</span>
                 <span class="work-blurb">{p.data.blurb}</span>

@@ -1,6 +1,7 @@
 ---
 // Fonts: self-hosted Latin subsets (no third-party render-blocking request).
 // Chakra Petch (geometric display) · Zen Old Mincho (editorial serif body) · Azeret Mono (labels/metadata)
+// · Cinzel (the bio's gold initial only)
 import '@fontsource/chakra-petch/latin-300.css';
 import '@fontsource/chakra-petch/latin-400.css';
 import '@fontsource/chakra-petch/latin-500.css';
@@ -9,10 +10,15 @@ import '@fontsource/zen-old-mincho/latin-400.css';
 import '@fontsource/zen-old-mincho/latin-500.css';
 import '@fontsource/azeret-mono/latin-400.css';
 import '@fontsource/azeret-mono/latin-500.css';
+import '@fontsource/cinzel/latin-400.css';
 import '../styles/global.css';
 // Preloaded so the hero name and wordmark paint in their real face sooner.
 import chakra300 from '@fontsource/chakra-petch/files/chakra-petch-latin-300-normal.woff2?url';
 import chakra500 from '@fontsource/chakra-petch/files/chakra-petch-latin-500-normal.woff2?url';
+
+/* Paper texture: 'fibre' = grain + long fibres + darker page edges;
+   'grain' = fine grain only (the quieter rollback); 'none' = flat. */
+const PAPER: 'fibre' | 'grain' | 'none' = 'fibre';
 
 interface Props {
   title: string;
@@ -30,7 +36,7 @@ const ogImage = new URL('/media/matthew_brownrigg.jpg', site).href;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-paper={PAPER}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

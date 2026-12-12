@@ -1,5 +1,7 @@
 ---
-/* Site footer / contact, shared across all pages. */
+/* Site footer / contact, shared across all pages. Ends with a book-style
+   colophon and the revision this build was made from. */
+import { revisedISO, revisedLabel, revision, yearRoman } from '../lib/build-info';
 ---
 
 <footer class="site-footer" id="contact">
@@ -11,5 +13,11 @@
       <a href="https://x.com/matt_brownrigg_" rel="noopener noreferrer">Twitter</a>
     </nav>
   </div>
-  <p class="footer-copy">© 2026 Matthew Brownrigg</p>
+  <p class="colophon">
+    <span class="colophon-label">Colophon</span>
+    Set in Chakra Petch, Zen Old Mincho, Azeret Mono &amp; Cinzel. © {yearRoman} Matthew Brownrigg.
+    <span class="colophon-stamp">
+      // last revised <time datetime={revisedISO}>{revisedLabel}</time>{revision && ` · rev ${revision}`}
+    </span>
+  </p>
 </footer>
