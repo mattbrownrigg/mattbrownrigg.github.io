@@ -21,20 +21,6 @@ const projects = (await getCollection('projects')).sort(
 
     <!-- ─── Intro ─────────────────────────────────────── -->
     <section class="intro" id="about" aria-labelledby="intro-name">
-      <div class="intro-portrait">
-        <Image
-          src={headshot}
-          alt="Matthew Brownrigg"
-          class="intro-portrait-img"
-          width={400}
-          widths={[160, 208, 416]}
-          sizes="(max-width: 640px) 112px, (max-width: 880px) 160px, 208px"
-          quality={70}
-          loading="eager"
-          fetchpriority="high"
-        />
-      </div>
-
       <div class="intro-text">
         <h1 class="intro-name" id="intro-name">Matthew Brownrigg</h1>
         <p class="intro-role">
@@ -59,14 +45,28 @@ const projects = (await getCollection('projects')).sort(
         </div>
 
         <div class="intro-links-wrap">
-        <ul class="intro-links" role="list">
-          <li><a href="mailto:mbrownr1@jhu.edu">Email</a></li>
-          <li><a href="/resume/">Résumé</a></li>
-          <li><a href="https://github.com/mattbrownrigg" rel="noopener noreferrer">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/matthewbrownrigg/" rel="noopener noreferrer">LinkedIn</a></li>
-          <li><a href="https://x.com/matt_brownrigg_" rel="noopener noreferrer">Twitter</a></li>
-        </ul>
+          <ul class="intro-links" role="list">
+            <li><a href="mailto:mbrownr1@jhu.edu">Email</a></li>
+            <li><a href="/resume/">Résumé</a></li>
+            <li><a href="https://github.com/mattbrownrigg" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/matthewbrownrigg/" rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="https://x.com/matt_brownrigg_" rel="noopener noreferrer">Twitter</a></li>
+          </ul>
         </div>
+      </div>
+
+      <div class="intro-portrait">
+        <Image
+          src={headshot}
+          alt="Matthew Brownrigg"
+          class="intro-portrait-img"
+          width={400}
+          widths={[160, 208, 416]}
+          sizes="(max-width: 640px) 112px, (max-width: 880px) 160px, 208px"
+          quality={70}
+          loading="eager"
+          fetchpriority="high"
+        />
       </div>
     </section>
 
