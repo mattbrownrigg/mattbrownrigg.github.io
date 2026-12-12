@@ -500,21 +500,6 @@ ol, ul { list-style: none; }
   color: var(--color-muted);
 }
 
-/* Category label with its deco glyph (CategoryGlyph.astro) */
-.work-category,
-.gallery-cat {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7em;
-}
-
-.category-glyph {
-  flex: none;
-  width: 2em;
-  height: auto;
-  color: var(--color-accent);
-}
-
 .more-link {
   display: inline-block;
   margin-top: var(--sp-4);
@@ -563,13 +548,13 @@ ol, ul { list-style: none; }
     grid-template-columns: 1fr;
     gap: var(--sp-10);
   }
-  /* Stacked: portrait above the text, at the left */
+  /* Stacked: portrait centred above the text */
   .intro-portrait {
     --size: 7rem;
     grid-column: 1;
-    justify-self: start;
+    justify-self: center;
     align-self: start;
-    margin: calc(var(--size) * 0.1) 0 0 calc(var(--size) * 0.1);
+    margin-top: calc(var(--size) * 0.1);
   }
   .intro-text { grid-row: 2; }
   .home-section { margin-top: var(--sp-16); }

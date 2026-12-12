@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import CategoryGlyph from '../components/CategoryGlyph.astro';
 import { Image } from 'astro:assets';
 import headshot from '../media/headshot_hero.webp';
 
@@ -81,7 +80,7 @@ const projects = (await getCollection('projects')).sort(
                 <span class="work-title">{p.data.title}</span>
                 <span class="work-year">{p.data.year}</span>
                 <span class="work-blurb">{p.data.blurb}</span>
-                <span class="work-category"><CategoryGlyph category={p.data.category} />{p.data.category}</span>
+                <span class="work-category">{p.data.category}</span>
               </a>
             </li>
           ))
