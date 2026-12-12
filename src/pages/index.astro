@@ -27,8 +27,8 @@ const projects = (await getCollection('projects')).sort(
           alt="Matthew Brownrigg"
           class="intro-portrait-img"
           width={400}
-          widths={[160, 320]}
-          sizes="(max-width: 640px) 112px, 160px"
+          widths={[160, 208, 416]}
+          sizes="(max-width: 640px) 112px, (max-width: 880px) 160px, 208px"
           quality={70}
           loading="eager"
           fetchpriority="high"
@@ -79,10 +79,8 @@ const projects = (await getCollection('projects')).sort(
           projects.map((p) => (
             <li class="work-item">
               <a href={`/work/${p.id}/`} class="work-link">
-                <span class="work-head">
-                  <span class="work-title">{p.data.title}</span>
-                  <span class="work-year">{p.data.year}</span>
-                </span>
+                <span class="work-title">{p.data.title}</span>
+                <span class="work-year">{p.data.year}</span>
                 <span class="work-blurb">{p.data.blurb}</span>
                 <span class="work-category">{p.data.category}</span>
               </a>
