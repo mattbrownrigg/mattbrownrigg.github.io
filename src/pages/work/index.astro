@@ -4,6 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import Plate from '../../components/Plate.astro';
+import CategoryGlyph from '../../components/CategoryGlyph.astro';
 
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order,
@@ -47,7 +48,7 @@ const projects = (await getCollection('projects')).sort(
                   <h2 class="gallery-title">{p.data.shortTitle ?? p.data.title}</h2>
                   <p class="gallery-blurb">{p.data.blurb}</p>
                   <span class="gallery-tags">
-                    <span class="gallery-cat">{p.data.category}</span>
+                    <span class="gallery-cat"><CategoryGlyph category={p.data.category} />{p.data.category}</span>
                     <span class="gallery-year">{p.data.year}</span>
                   </span>
                 </div>
