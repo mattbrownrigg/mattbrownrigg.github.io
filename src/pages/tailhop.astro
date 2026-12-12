@@ -1,0 +1,1008 @@
+---
+/* ──────────────────────────────────────────────────────────────
+   TAILHOP — the interactive companion to the long-tail reasoning
+   project. A static page: the explorer reads public/tailhop/data/*.json
+   (written by `python -m comptail.analysis.site build` in the comptail
+   repo) and renders client-side. Leave a link empty to hide it.
+   ────────────────────────────────────────────────────────────── */
+import Layout from '../layouts/Layout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+const LINKS = {
+  paper: '',
+  dataset: 'https://huggingface.co/datasets/jhu-clsp/tailhop',
+  code: 'https://github.com/mattbrownrigg/comptail',
+};
+
+const CODE = `from datasets import load_dataset
+
+test = load_dataset("jhu-clsp/tailhop", "eval", split="test")
+deep = load_dataset("jhu-clsp/tailhop", "corpus", split="depth8")`;
+
+const BIB = `@misc{brownrigg2026tailhop,
+  title  = {Can More Reasoning Overcome Long-Tail Knowledge Gaps?},
+  author = {Brownrigg, Matthew and Uzuno{\\u{g}}lu, Arda and Khashabi, Daniel},
+  year   = {2026},
+  url    = {https://huggingface.co/datasets/jhu-clsp/tailhop}
+}`;
+---
+
+<Layout
+  title="TailHop — Matthew Brownrigg"
+  description="TailHop: 6.8M multi-hop Wikidata questions with the popularity of every entity on the chain. Explore how language models fail on long-tail knowledge."
+>
+  <SiteNav current="work" />
+
+  <main class="th">
+    <header class="page-head th-head">
+      <a href="/work/long-tailed-compositional-reasoning/" class="case-back">← Case study</a>
+      <h1 class="page-title">TailHop</h1>
+      <p class="intro-role">
+        <span class="prompt" aria-hidden="true">//</span>Can more reasoning overcome long-tail knowledge gaps?
+      </p>
+      <p class="th-authors">Matthew Brownrigg, Arda Uzunoğlu, Daniel Khashabi <span>· Johns Hopkins University</span></p>
+      <p class="page-lede">
+        <strong>TailHop</strong> is 6.8 million Wikidata questions of 2 to 12 hops, with the English
+        Wikipedia popularity of every entity on every chain. We use it to separate how rare a
+        question is from how many facts it composes, then evaluate open-weight and frontier models
+        at every reasoning-effort setting they offer.
+      </p>
+      <p class="page-lede">
+        Accuracy falls with popularity for every model. More reasoning helps mainly on popular
+        questions, which widens the gap to the tail. In the tail, models are missing the facts
+        rather than failing to compose them. Web search is the only intervention we tested that
+        helps across the whole popularity range.
+      </p>
+      {
+        (LINKS.paper || LINKS.dataset || LINKS.code) && (
+          <div class="intro-links-wrap">
+            <ul class="intro-links" role="list">
+              {LINKS.paper && <li><a href={LINKS.paper}>Paper</a></li>}
+              {LINKS.dataset && <li><a href={LINKS.dataset} rel="noopener noreferrer">Dataset</a></li>}
+              {LINKS.code && <li><a href={LINKS.code} rel="noopener noreferrer">Code</a></li>}
+            </ul>
+          </div>
+        )
+      }
+    </header>
+
+    <dl class="th-figs">
+      <div><dt>6.82M</dt><dd>questions, 2 to 12 hops</dd></div>
+      <div><dt>31%</dt><dd>GPT-6-Astra accuracy on the rarest decade, against 84% on the most popular</dd></div>
+      <div><dt>15,500</dt><dd>evaluation questions, 250 in each hops × decade cell</dd></div>
+    </dl>
+
+    <!-- ─── Accuracy map ─────────────────────────────── -->
+    <section class="th-section" id="map" aria-labelledby="map-heading">
+      <h2 class="section-label section-label--mark" id="map-heading">
+        <span class="section-mark" aria-hidden="true">§</span>Accuracy by depth and popularity
+      </h2>
+      <div class="th-controls">
+        <label class="th-f">Model<select id="m-model"></select></label>
+        <div class="th-f"><span>Effort</span><div class="th-seg" id="m-effort"></div></div>
+        <label class="th-f">Show<select id="m-metric">
+          <option value="acc">Accuracy</option>
+          <option value="declined">Declined to answer</option>
+          <option value="none">No answer produced</option>
+          <option value="tok">Median reasoning tokens</option>
+          <option value="gain">Gain from search (points)</option>
+        </select></label>
+      </div>
+      <div class="th-map" id="m-grid" aria-live="polite"><p class="th-progress">Loading results…</p></div>
+      <div class="th-axis"><span>← rarer</span><span>Popularity: geometric-mean pageviews of the chain</span><span>more popular →</span></div>
+      <div class="th-scale" id="m-scale"></div>
+      <p class="th-note" id="m-note">Click a cell to browse its questions and every model’s answers.</p>
+    </section>
+
+    <!-- ─── Effort ───────────────────────────────────── -->
+    <section class="th-section" id="effort" aria-labelledby="effort-heading">
+      <h2 class="section-label section-label--mark" id="effort-heading">
+        <span class="section-mark" aria-hidden="true">§</span>More effort turns “I don’t know” into guesses
+      </h2>
+      <div class="th-two">
+        <div class="th-prose">
+          <p>On the rarest questions every effort level is almost always wrong, but it fails in different ways. At <code>low</code> and <code>medium</code>, Qwen3.8-27B usually says it cannot answer. At <code>xhigh</code> it nearly always commits to an answer, or keeps reasoning until it hits the token cap or a repetition loop and gives no answer at all. On popular questions, the extra effort buys a few points of accuracy.</p>
+          <p>The paper counts every non-answer as wrong. This view separates the three ways an answer can be wrong.</p>
+          <p class="th-mini">“Declined” is a keyword match on the answer text, such as “cannot determine” or “unknown”, and is applied only to wrong answers. “No answer” means the response never closed its reasoning.</p>
+          <label class="th-f th-f--block">Model<select id="e-model"></select></label>
+        </div>
+        <div>
+          <div class="th-legend">
+            <span><i style="background:var(--th-right)"></i>Right</span>
+            <span><i style="background:var(--th-wrong)"></i>Wrong answer</span>
+            <span><i style="background:var(--th-declined)"></i>Declined</span>
+            <span><i style="background:var(--th-none)"></i>No answer</span>
+          </div>
+          <div class="th-panels" id="e-panels"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Explorer ─────────────────────────────────── -->
+    <section class="th-section" id="explore" aria-labelledby="explore-heading">
+      <h2 class="section-label section-label--mark" id="explore-heading">
+        <span class="section-mark" aria-hidden="true">§</span>Explore the evaluation set
+      </h2>
+      <p class="th-text">All 15,500 questions, with their chains, the pageviews of every entity, the single-hop sub-questions, and the answer every model gave at every effort level. Open-book answers cover the 2,243-question search subset.</p>
+      <div class="th-controls">
+        <label class="th-f">Hops<select id="x-hops"><option value="0">All</option></select></label>
+        <label class="th-f">Popularity<select id="x-dec"><option value="0">All</option></select></label>
+        <label class="th-f">Model<select id="x-model"></select></label>
+        <label class="th-f">Its answers<select id="x-out">
+          <option value="all">Any</option>
+          <option value="someright">Right at some effort</option>
+          <option value="allwrong">Wrong at every effort</option>
+          <option value="flip">Right with thinking off, wrong with it on</option>
+        </select></label>
+        <label class="th-f th-f--grow">Search question, answer or chain<input type="search" id="x-q" placeholder="e.g. Mughal, spouse, Kanye" /></label>
+        <button class="th-btn" id="x-rand" type="button">Random question</button>
+      </div>
+      <p class="th-progress" id="x-prog"></p>
+      <div class="th-list" id="x-list"></div>
+      <div class="th-pager" id="x-pager"></div>
+    </section>
+
+    <!-- ─── Failures ─────────────────────────────────── -->
+    <section class="th-section" id="failures" aria-labelledby="failures-heading">
+      <h2 class="section-label section-label--mark" id="failures-heading">
+        <span class="section-mark" aria-hidden="true">§</span>How models fail
+      </h2>
+      <p class="th-text">Examples picked by hand from the runs, with excerpts of the model’s own reasoning. Each one shows a failure that a per-cell accuracy number hides: an invented bridge entity, a composition that overshoots by one hop although every hop is known, a famous name capturing the question, and reasoning that never finishes.</p>
+      <div class="th-gallery" id="f-cards"><p class="th-progress">Loading examples…</p></div>
+    </section>
+
+    <!-- ─── Data ─────────────────────────────────────── -->
+    <section class="th-section" id="data" aria-labelledby="data-heading">
+      <h2 class="section-label section-label--mark" id="data-heading">
+        <span class="section-mark" aria-hidden="true">§</span>Get the data
+      </h2>
+      <div class="th-two th-two--even">
+        <div class="th-prose">
+          <p>TailHop is on the Hugging Face Hub under CC BY 4.0, in two configurations. <code>eval</code> holds the 15,500 questions evaluated here, each with its nodes and their QIDs and pageviews, its sub-questions and the exact few-shot prompt. <code>corpus</code> holds every distinct question at every depth from 2 to 12 hops.</p>
+          <div class="th-code"><button type="button" class="th-copy" data-copy="code">Copy</button><pre id="code" set:text={CODE} /></div>
+          <p class="th-mini">Popularity is summed English Wikipedia pageviews, January 2022 to October 2026. A question’s popularity is the geometric mean over the nodes on its chain that have an article.</p>
+        </div>
+        <div>
+          <h3 class="th-h3">Corpus questions by depth</h3>
+          <p class="th-mini" id="d-total"></p>
+          <div class="th-bars" id="d-bars"></div>
+        </div>
+      </div>
+      <div class="th-tbl">
+        <table>
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>question</code>, <code>answers</code></td><td>The composed question and its gold, the answer’s Wikidata label</td></tr>
+            <tr><td><code>answer_aliases</code></td><td>Other names accepted for the answer: Wikidata aliases and Wikipedia redirects, minus any the question or an earlier entity uses</td></tr>
+            <tr><td><code>hops</code>, <code>decade</code>, <code>pv_geomean</code></td><td>Depth, popularity decade and whole-chain popularity</td></tr>
+            <tr><td><code>nodes</code></td><td>Every entity on the chain: name, QID, Wikipedia title, aliases, pageviews</td></tr>
+            <tr><td><code>sub_questions</code></td><td>One single-hop question per hop, each naming the previous gold entity</td></tr>
+            <tr><td><code>chain</code>, <code>native</code></td><td>The relation chain, and whether the question is a truncation of a deeper chain</td></tr>
+            <tr><td><code>gold_conflict</code></td><td>Another chain renders the same text with a different gold answer</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ─── Cite ─────────────────────────────────────── -->
+    <section class="th-section" id="cite" aria-labelledby="cite-heading">
+      <h2 class="section-label section-label--mark" id="cite-heading">
+        <span class="section-mark" aria-hidden="true">§</span>Cite
+      </h2>
+      <div class="th-code"><button type="button" class="th-copy" data-copy="bib">Copy</button><pre id="bib" set:text={BIB} /></div>
+      <p class="th-mini th-colo">Data CC BY 4.0. Model answers shown here are from the paper’s runs and are not part of the released dataset.</p>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Layout>
+
+<style is:global>
+  /* Outcome colours and the amber sequential ramp, both checked with the
+     dataviz palette validator against the linen surface (#f2ece0). */
+  .th {
+    --th-right: #1f6cb0;
+    --th-wrong: #d35d31;
+    --th-declined: #d8a942;
+    --th-none: #82417d;
+    padding: calc(var(--sp-16) + 3.5rem) var(--page-pad) var(--sp-24);
+    max-width: calc(var(--max-w) + 2 * var(--page-pad));
+    margin: 0 auto;
+  }
+  .th [hidden] { display: none !important; }
+  .th code {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    overflow-wrap: anywhere;
+  }
+  .th strong { font-weight: 500; }
+  .th a:not(.case-back) {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .th a:not(.case-back):hover { color: var(--color-accent-deep); }
+
+  .th-head { max-width: 46rem; }
+  .th-head .page-lede { max-width: 62ch; }
+  .th-head .page-lede + .page-lede { margin-top: var(--sp-4); }
+  .th-authors {
+    margin-top: var(--sp-5);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--color-ink);
+  }
+  .th-authors span { color: var(--color-muted); }
+
+  /* Headline figures, set like a book's frontispiece table */
+  .th-figs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-6) var(--sp-10);
+    margin-top: var(--sp-12);
+    padding: var(--sp-5) 0;
+    border-top: 1px solid var(--color-hairline);
+    border-bottom: 1px solid var(--color-hairline);
+    animation: rise-in 600ms var(--ease-out-expo) 80ms both;
+  }
+  .th-figs dt {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    line-height: 1;
+    color: var(--color-ink);
+  }
+  .th-figs dd {
+    margin-top: var(--sp-2);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-nav);
+  }
+
+  .th-section {
+    margin-top: var(--sp-20);
+    scroll-margin-top: calc(var(--sp-16) + 1rem);
+  }
+  .th-section .section-label { margin-bottom: var(--sp-6); }
+  .th-text, .th-prose p {
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.8;
+    color: var(--color-ink);
+    max-width: 68ch;
+    text-wrap: pretty;
+  }
+  .th-prose p + p, .th-text { margin-bottom: var(--sp-5); }
+  .th-prose p + p { margin-top: var(--sp-4); margin-bottom: 0; }
+  .th-mini {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+  .th-prose .th-mini { font-size: 0.875rem; color: var(--color-muted); line-height: 1.6; }
+  .th-h3 {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-nav);
+    margin-bottom: var(--sp-2);
+  }
+
+  /* Controls: mono labels over hairline fields, square like the rest of the site */
+  .th-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3) var(--sp-4);
+    align-items: end;
+    margin-bottom: var(--sp-5);
+  }
+  .th-f {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .th-f--grow { flex: 1; min-width: 14rem; }
+  .th-f--block { margin-top: var(--sp-6); max-width: 18rem; }
+  .th select, .th input[type='search'] {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    letter-spacing: 0;
+    text-transform: none;
+    min-height: 44px;
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--color-hairline);
+    border-radius: 0;
+    background: oklch(0.965 0.012 88);
+    color: var(--color-ink);
+  }
+  .th select:hover, .th input[type='search']:hover { border-color: var(--color-muted); }
+  .th-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--color-hairline);
+    background: oklch(0.965 0.012 88);
+  }
+  .th-seg button, .th-btn, .th-pager button, .th-copy {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    min-height: 42px;
+    padding: 0 var(--sp-3);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  .th-seg button + button { border-left: 1px solid var(--color-hairline); }
+  .th-seg button[aria-pressed='true'] { background: var(--color-ink); color: var(--color-bg); }
+  .th-btn, .th-pager button {
+    min-height: 44px;
+    padding: 0 var(--sp-4);
+    border: 1px solid var(--color-ink);
+  }
+  .th-btn:hover, .th-pager button:hover:not(:disabled) { background: var(--color-ink); color: var(--color-bg); }
+  .th-pager button:disabled { opacity: 0.35; cursor: default; }
+
+  /* The map */
+  .th-map {
+    display: grid;
+    grid-template-columns: 2.25rem repeat(6, minmax(0, 1fr));
+    gap: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .th-map .hd {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-muted);
+    text-align: center;
+    padding: 2px 0 4px;
+    align-self: end;
+  }
+  .th-map .rl {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: var(--sp-2);
+  }
+  .th-map .rl.all { color: var(--color-ink); font-weight: 500; }
+  .th-cell {
+    border: 0;
+    border-radius: 0;
+    min-height: 32px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0;
+  }
+  .th-cell.empty {
+    background: repeating-linear-gradient(45deg, var(--color-hairline) 0 1px, transparent 1px 7px);
+    cursor: default;
+  }
+  .th-cell.sum { margin-top: var(--sp-2); min-height: 38px; font-size: 0.8125rem; }
+  .th-cell:hover:not(.empty) { outline: 2px solid var(--color-ink); outline-offset: 1px; position: relative; }
+  .th-axis {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    margin: var(--sp-3) 0 0 2.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+  .th-scale {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-top: var(--sp-3);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-muted);
+  }
+  .th-scale i { display: block; height: 8px; flex: 1; max-width: 14rem; }
+  .th-note {
+    margin-top: var(--sp-3);
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+    max-width: 68ch;
+  }
+  .th-progress {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    min-height: 1.4em;
+  }
+
+  /* Effort breakdown */
+  .th-two {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--sp-10);
+  }
+  .th-two--even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .th-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-5) var(--sp-6);
+  }
+  .th-panel h4 {
+    margin-bottom: var(--sp-2);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--color-ink);
+  }
+  .th-srow {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    gap: var(--sp-2);
+    align-items: center;
+    margin: 3px 0;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-muted);
+  }
+  .th-stack { display: flex; gap: 2px; height: 16px; }
+  .th-stack span { display: block; height: 100%; }
+  .th-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-5);
+    margin-bottom: var(--sp-5);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-nav);
+  }
+  .th-legend span { display: inline-flex; align-items: center; gap: var(--sp-2); }
+  .th-legend i { width: 10px; height: 10px; display: inline-block; }
+
+  /* Explorer list */
+  .th-list { border-top: 1px solid var(--color-ink); }
+  .th-qrow { border-bottom: 1px solid var(--color-hairline); }
+  .th-qrow > button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--sp-2) var(--sp-4);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--sp-4) 0;
+    text-align: left;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .th-qrow > button:hover .th-qt {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 4px;
+  }
+  .th-qt {
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    color: var(--color-ink);
+  }
+  .th-meta {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-3);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.03em;
+    color: var(--color-muted);
+  }
+  .th-dots { display: flex; gap: 3px; align-items: center; }
+  .th-dot { width: 10px; height: 10px; display: inline-block; }
+  .th-chip {
+    display: inline-block;
+    padding: 0 0.4rem;
+    border: 1px solid var(--color-hairline);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-nav);
+  }
+  .th-chip.warn { border-color: var(--th-wrong); color: var(--th-wrong); }
+  .th-detail { padding: var(--sp-1) 0 var(--sp-6); }
+  .th-chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--sp-1); margin: var(--sp-2) 0 var(--sp-4); }
+  .th-node {
+    max-width: 14rem;
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid var(--color-hairline);
+    background: oklch(0.965 0.012 88);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .th-node.gold { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+  .th-node .pv {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-top: var(--sp-1);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--color-muted);
+  }
+  .th-node .pv i { display: inline-block; height: 4px; }
+  .th-arrow { align-self: center; color: var(--color-accent-deep); font-size: 0.875rem; }
+  .th-subs {
+    list-style: decimal;
+    margin: 0 0 var(--sp-4);
+    padding-left: var(--sp-6);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .th-detail .th-mini { margin-bottom: var(--sp-3); }
+  .th-tbl { overflow-x: auto; margin-top: var(--sp-8); }
+  .th table { border-collapse: collapse; width: 100%; font-family: var(--font-body); font-size: 0.875rem; }
+  .th th, .th td {
+    text-align: left;
+    vertical-align: top;
+    padding: var(--sp-2) var(--sp-3) var(--sp-2) 0;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .th th {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    border-bottom-color: var(--color-ink);
+  }
+  .th td.ok { color: var(--th-right); font-weight: 500; }
+  .th td.bad { color: var(--th-wrong); }
+  .th td.na { color: var(--color-muted); font-style: italic; }
+  .th-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3);
+    margin-top: var(--sp-5);
+  }
+
+  /* Failure gallery: each card a leaf with a gold corner rule */
+  .th-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--sp-6);
+  }
+  .th-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding: var(--sp-5) var(--sp-5) var(--sp-6);
+    background: oklch(0.96 0.014 88);
+    border: 1px solid var(--color-hairline);
+    border-top: 2px solid var(--color-accent);
+  }
+  .th-card .k {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent-deep);
+  }
+  .th-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+  .th-card .qq { font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.45; }
+  .th-card .cap {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-nav);
+  }
+  .th-vs {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--sp-1) var(--sp-3);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+  }
+  .th-vs dt {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+    padding-top: 0.2rem;
+  }
+  .th-vs .g { font-weight: 500; }
+  .th-vs .x { color: var(--th-wrong); font-weight: 500; }
+  .th blockquote {
+    margin: 0;
+    padding: var(--sp-3) var(--sp-4);
+    background: var(--color-surface);
+    border-left: 2px solid var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.65;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+  .th blockquote mark { background: oklch(0.68 0.145 74 / 0.3); color: inherit; padding: 0 1px; }
+  .th-hops { display: flex; flex-direction: column; gap: var(--sp-1); font-family: var(--font-body); font-size: 0.9375rem; }
+  .th-hops > div { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); gap: var(--sp-2); }
+  .th-hops .y { color: var(--th-right); font-weight: 600; }
+  .th-hops .n { color: var(--th-wrong); font-weight: 600; }
+
+  /* Data */
+  .th-code {
+    position: relative;
+    margin: var(--sp-5) 0 var(--sp-4);
+    padding: var(--sp-4) var(--sp-5);
+    background: var(--color-dark-bg);
+    color: var(--color-dark-ink);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+  }
+  .th-code pre { overflow-x: auto; margin: 0; font: inherit; padding-right: 4.5rem; }
+  .th-copy {
+    position: absolute;
+    top: var(--sp-2);
+    right: var(--sp-2);
+    min-height: 36px;
+    border: 1px solid oklch(0.92 0.03 78 / 0.35);
+    color: var(--color-dark-ink);
+  }
+  .th-copy:hover { border-color: var(--color-accent); color: var(--color-accent); }
+  .th-bars .br {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) 3.5rem;
+    gap: var(--sp-3);
+    align-items: center;
+    margin: 3px 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-nav);
+  }
+  .th-bars .br i { display: block; height: 12px; background: var(--color-accent); }
+  .th-bars .br span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+  .th-colo { margin-top: var(--sp-4); }
+
+  @media (max-width: 860px) {
+    .th-two, .th-two--even, .th-gallery { grid-template-columns: minmax(0, 1fr); }
+    .th-panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .th-figs { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+    .th-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .th-cell { font-size: 0.6875rem; }
+    .th-map { grid-template-columns: 1.75rem repeat(6, minmax(0, 1fr)); }
+    .th-map .hd { font-size: 0.5625rem; letter-spacing: -0.02em; }
+    .th-map .hd:first-child { visibility: hidden; }
+    .th-axis { margin-left: 1.9rem; }
+    .th-axis span:nth-child(2) { display: none; }
+    .th-section { margin-top: var(--sp-16); }
+  }
+</style>
+
+<script is:inline>
+{
+const DATA = "/tailhop/data/";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SUP = {0:"⁰",1:"¹",2:"²",3:"³",4:"⁴",5:"⁵",6:"⁶",7:"⁷",8:"⁸",9:"⁹"};
+const dec = d => `10${SUP[d]}–10${SUP[d+1]}`;
+const DECS = [2,3,4,5,6,7], HOPS = [2,3,4,5,6,7,8,9,10,11,12];
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1) + "M" : n >= 1e3 ? (n/1e3).toFixed(n >= 1e4 ? 0 : 1) + "k" : String(n);
+// One-hue amber ramp, light to dark (validated: monotone L, adjacent dL >= 0.06, light end 2.05:1 on the page).
+const RAMP = ["#cba13e","#be8400","#ae6800","#984f00","#7d3b00","#5f2b01","#401f0a"];
+const INK = [46,37,21], PAPER = [242,236,224];
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v/12.92 : ((v+0.055)/1.055) ** 2.4; }; return 0.2126*f(c[0]) + 0.7152*f(c[1]) + 0.0722*f(c[2]); };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+function ramp(t) {
+  t = Math.max(0, Math.min(1, t)) * (RAMP.length - 1);
+  const i = Math.min(RAMP.length - 2, Math.floor(t)), f = t - i, a = hex(RAMP[i]), b = hex(RAMP[i+1]);
+  const c = a.map((v, k) => Math.round(v + (b[k] - v) * f));
+  return {bg: `rgb(${c})`, fg: ratio(c, INK) >= ratio(c, PAPER) ? "rgb(46,37,21)" : "rgb(242,236,224)"};
+}
+const OUT = ["right","wrong","declined","none"];
+
+async function getJSON(url, onBytes) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  if (!res.body || !onBytes) return res.json();
+  const reader = res.body.getReader(), parts = [];
+  let got = 0;
+  for (;;) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length; onBytes(got);
+  }
+  const all = new Uint8Array(got); let o = 0;
+  for (const p of parts) { all.set(p, o); o += p.length; }
+  return JSON.parse(new TextDecoder().decode(all));
+}
+
+let S = null;
+const model = k => S.models.find(m => m.key === k);
+const state = {model: "qwen", effort: "xhigh", metric: "acc"};
+
+function cellValue(key, effort, h, d, metric) {
+  const g = S.grids[key]?.[effort]?.[`${h}x${d}`];
+  if (!g) return null;
+  const n = g[0] + g[1] + g[2] + g[3];
+  if (metric === "tok") return {v: g[4], n, label: fmt(g[4])};
+  if (metric === "gain") {
+    const c = S.grids.qwen_on_open?.[effort]?.[`${h}x${d}`];
+    if (!c || key !== "qwen_open") return null;
+    const v = 100 * (g[0] / n - c[0] / (c[0] + c[1] + c[2] + c[3]));
+    return {v, n, label: (v > 0 ? "+" : "") + v.toFixed(0)};
+  }
+  const i = {acc: 0, declined: 2, none: 3}[metric];
+  const v = 100 * g[i] / n;
+  return {v, n, label: v < 1 && v > 0 ? "<1" : v.toFixed(0)};
+}
+
+function scaleFor(metric) {
+  if (metric === "tok") return {f: v => Math.log10(Math.max(v, 1)) / 4.6, lo: "1", hi: "40k tokens"};
+  if (metric === "gain") return {f: v => (v + 10) / 50, lo: "−10", hi: "+40 points"};
+  return {f: v => v / 100, lo: "0%", hi: "100%"};
+}
+
+function drawMap() {
+  const m = model(state.model), metric = state.metric;
+  if (!m.efforts.includes(state.effort)) state.effort = m.efforts[m.efforts.length - 1];
+  $("#m-effort").innerHTML = m.efforts.map(e => `<button type="button" data-e="${e}" aria-pressed="${e === state.effort}">${e}</button>`).join("");
+  const gainOpt = $("#m-metric option[value=gain]");
+  gainOpt.disabled = state.model !== "qwen_open";
+  if (metric === "gain" && state.model !== "qwen_open") { state.metric = "acc"; $("#m-metric").value = "acc"; return drawMap(); }
+  const sc = scaleFor(metric);
+  let html = `<div class="hd">Hops</div>` + DECS.map(d => `<div class="hd">${dec(d)}</div>`).join("");
+  for (const h of [...HOPS, 0]) {
+    html += `<div class="rl${h ? "" : " all"}">${h || "All"}</div>`;
+    for (const d of DECS) {
+      const c = cellValue(state.model, state.effort, h, d, metric);
+      if (!c) { html += `<div class="th-cell empty${h ? "" : " sum"}" aria-hidden="true"></div>`; continue; }
+      const col = ramp(sc.f(c.v));
+      const tip = `${h ? h + " hops" : "All hops"}, ${dec(d)} views: ${c.label}${metric === "tok" ? " tokens" : metric === "gain" ? " points" : "%"} (${c.n} questions)`;
+      html += `<button type="button" class="th-cell${h ? "" : " sum"}" style="background:${col.bg};color:${col.fg}" data-h="${h}" data-d="${d}" title="${esc(tip)}" aria-label="${esc(tip)}">${esc(c.label)}</button>`;
+    }
+  }
+  $("#m-grid").innerHTML = html;
+  $("#m-scale").innerHTML = `<span>${sc.lo}</span><i style="background:linear-gradient(90deg,${RAMP.join(",")})"></i><span>${sc.hi}</span>`;
+  const notes = {
+    astra: "GPT-6-Astra ran on even depths only, about 2,000 questions at low, medium and high and about 600 at max. Its API has no thinking-off setting.",
+    qwen_open: `Open-book runs cover 2,243 questions, roughly 37 per cell, so single cells are noisy. Search results contained the gold answer for ${S.open_gold_seen}% of responses.`,
+    gptoss: "gpt-oss-20b and Muse-Glimmer-30B have no thinking-off setting, so none prefills an empty reasoning channel.",
+    glimmer: "gpt-oss-20b and Muse-Glimmer-30B have no thinking-off setting, so none prefills an empty reasoning channel. Glimmer answers are rescored after the few-shot examples it sometimes repeats.",
+  };
+  $("#m-note").textContent = (notes[state.model] ? notes[state.model] + " " : "") + "Click a cell to browse its questions and every model’s answers.";
+}
+
+function drawEffort() {
+  const key = $("#e-model").value, m = model(key);
+  $("#e-panels").innerHTML = DECS.map(d => {
+    const rows = m.efforts.map(e => {
+      const g = S.grids[key]?.[e]?.[`0x${d}`];
+      if (!g) return "";
+      const n = g[0] + g[1] + g[2] + g[3];
+      const segs = OUT.map((o, i) => g[i] ? `<span style="flex:${g[i]} 1 0;background:var(--th-${o})" title="${o}: ${(100*g[i]/n).toFixed(1)}%"></span>` : "").join("");
+      return `<div class="th-srow"><span>${e}</span><div class="th-stack" role="img" aria-label="${esc(`${e}: ${OUT.map((o,i)=>`${o} ${(100*g[i]/n).toFixed(0)}%`).join(", ")}`)}">${segs}</div></div>`;
+    }).join("");
+    return `<div class="th-panel"><h4>${dec(d)} views</h4>${rows}</div>`;
+  }).join("");
+}
+
+// The explorer.
+const Q = {};
+const ex = {page: 0, open: null, per: 20};
+async function loadHops(hs) {
+  const need = hs.filter(h => !Q[h]);
+  let done = 0;
+  for (const h of need) {
+    $("#x-prog").textContent = `Loading ${h}-hop questions (${done + 1} of ${need.length})…`;
+    Q[h] = await getJSON(`${DATA}q${h}.json`, b => { $("#x-prog").textContent = `Loading ${h}-hop questions (${done + 1} of ${need.length}): ${(b/1e6).toFixed(1)} MB`; });
+    done++;
+  }
+  $("#x-prog").textContent = "";
+}
+const effortsOf = k => model(k).efforts;
+function verdict(r, key) {
+  const a = r.r[key];
+  if (!a) return null;
+  const effs = effortsOf(key).filter(e => a[e]);
+  return {effs, a, any: effs.some(e => a[e][1]), all: effs.length && effs.every(e => !a[e][1]), flip: a.none && a.none[1] && effs.filter(e => e !== "none").every(e => !a[e][1])};
+}
+function filtered() {
+  const h = +$("#x-hops").value, d = +$("#x-dec").value, key = $("#x-model").value, out = $("#x-out").value;
+  const q = $("#x-q").value.trim().toLowerCase();
+  const pool = (h ? [h] : HOPS).flatMap(x => Q[x] || []);
+  return pool.filter(r => {
+    if (d && r.d !== d) return false;
+    if (q && !(r.q.toLowerCase().includes(q) || r.a.some(a => a.toLowerCase().includes(q)) || r.c.includes(q) || r.n.some(n => n[0].toLowerCase().includes(q)))) return false;
+    if (out !== "all") {
+      const v = verdict(r, key);
+      if (!v || !v.effs.length) return false;
+      if (out === "someright" && !v.any) return false;
+      if (out === "allwrong" && !v.all) return false;
+      if (out === "flip" && !v.flip) return false;
+    }
+    return true;
+  });
+}
+function chainHTML(nodes) {
+  return `<div class="th-chain">` + nodes.map((n, i) => {
+    const pv = n[1];
+    const w = pv == null ? 0 : Math.max(4, 12 * Math.log10(Math.max(pv, 1)));
+    const col = pv == null ? "transparent" : ramp(Math.log10(Math.max(pv, 1)) / 8).bg;
+    const link = n[2] ? `<a href="https://www.wikidata.org/wiki/${esc(n[2])}" title="${esc(n[2])} on Wikidata">${esc(n[0])}</a>` : esc(n[0]);
+    return (i ? `<span class="th-arrow" aria-hidden="true">→</span>` : "") +
+      `<div class="th-node${i === nodes.length - 1 ? " gold" : ""}">${link}<div class="pv">${pv == null ? "no article" : `<i style="width:${w}px;background:${col}"></i>${fmt(pv)} views`}</div></div>`;
+  }).join("") + `</div>`;
+}
+function answersTable(r) {
+  const rows = S.models.filter(m => r.r[m.key]).map(m => {
+    const a = r.r[m.key];
+    return `<tr><td>${esc(m.label)}</td>` + ["none","low","medium","high","xhigh","max"].map(e => {
+      const x = a[e];
+      if (!m.efforts.includes(e)) return `<td class="na">—</td>`;
+      if (!x) return `<td class="na">not run</td>`;
+      if (x[0] == null) return `<td class="na bad">no answer</td>`;
+      return `<td class="${x[1] ? "ok" : "bad"}">${x[1] ? "✓ " : "✗ "}${esc(x[0])}</td>`;
+    }).join("") + `</tr>`;
+  }).join("");
+  return `<div class="th-tbl" style="margin-top:0"><table><thead><tr><th>Model</th><th>none</th><th>low</th><th>medium</th><th>high</th><th>xhigh</th><th>max</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function detailHTML(r) {
+  return `<div class="th-detail">${chainHTML(r.n)}
+    <ol class="th-subs">${r.s.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+    <p class="th-mini">Gold: <b>${esc(r.a.join(" · "))}</b> · chain <code>${esc(r.c)}</code> · id <code>${esc(r.id)}</code>${r.g ? ` · <span class="th-chip warn">gold conflict</span>` : ""}</p>
+    ${answersTable(r)}</div>`;
+}
+function rowHTML(r, key) {
+  const v = verdict(r, key);
+  const dots = v ? v.effs.map(e => { const x = v.a[e]; const c = x[0] == null ? "none" : x[1] ? "right" : "wrong"; return `<i class="th-dot" style="background:var(--th-${c})" title="${esc(`${e}: ${x[0] ?? "no answer"}`)}"></i>`; }).join("") : `<span class="th-mini">not run on this model</span>`;
+  const top = v && v.effs.length ? v.a[v.effs[v.effs.length - 1]] : null;
+  return `<div class="th-qrow"><button type="button" data-id="${esc(r.id)}" aria-expanded="${ex.open === r.id}">
+    <span class="th-qt">${esc(r.q)}</span><span class="th-dots" aria-label="answers by effort">${dots}</span>
+    <span class="th-meta"><span class="th-chip">${r.h} hops</span><span class="th-chip">${dec(r.d)} views</span><span>Gold: ${esc(r.a[0])}</span>${top ? `<span>${esc(model(key).label)} at ${esc(v.effs[v.effs.length-1])}: ${esc(top[0] ?? "no answer")}</span>` : ""}</span>
+  </button>${ex.open === r.id ? detailHTML(r) : ""}</div>`;
+}
+let current = [];
+async function drawList(reset = true) {
+  const h = +$("#x-hops").value;
+  await loadHops(h ? [h] : HOPS);
+  if (reset) { ex.page = 0; current = filtered(); }
+  const key = $("#x-model").value, pages = Math.max(1, Math.ceil(current.length / ex.per));
+  ex.page = Math.min(ex.page, pages - 1);
+  const slice = current.slice(ex.page * ex.per, (ex.page + 1) * ex.per);
+  $("#x-list").innerHTML = slice.length ? slice.map(r => rowHTML(r, key)).join("") : `<p class="th-text" style="padding:1rem 0">No questions match.</p>`;
+  $("#x-pager").innerHTML = `<button type="button" id="x-prev" ${ex.page ? "" : "disabled"}>← Previous</button><span class="th-progress">${current.length.toLocaleString()} questions · page ${ex.page + 1} of ${pages}</span><button type="button" id="x-next" ${ex.page < pages - 1 ? "" : "disabled"}>Next →</button>`;
+}
+
+// The failure gallery.
+const KIND = {closed: "Closed-book", ladder: "Prefix ladder: every hop asked alone", open: "Open-book, with web search"};
+function marked(text, phrase) {
+  const t = esc(text), p = esc(phrase);
+  return p && t.includes(p) ? t.replace(p, `<mark>${p}</mark>`) : t;
+}
+function cardHTML(f) {
+  const mlabel = f.model === "qwen_open" ? "Qwen3.8-27B + search" : model(f.model)?.label ?? f.model;
+  let body = "";
+  if (f.kind === "ladder") {
+    body = `<div class="qq">${esc(f.question)}</div>
+      <div class="th-hops">${f.hops.map(h => `<div><span class="y" aria-label="right">✓</span><span>${esc(h[0])} <b>${esc(h[2])}</b></span></div>`).join("")}
+      <div><span class="n" aria-label="wrong">✗</span><span>Composed: <b>${esc(f.answer ?? "no answer")}</b>; gold <b>${esc(f.gold[0])}</b></span></div></div>`;
+  } else {
+    body = `<div class="qq">${esc(f.question)}</div>
+      <div class="th-mini">${f.hops} hops · ${dec(f.decade)} views · ${f.nodes.map(n => esc(n[0])).join(" → ")}</div>
+      <dl class="th-vs"><dt>Gold</dt><dd class="g">${esc(f.gold[0])}</dd><dt>${esc(mlabel)}, ${esc(f.effort)}</dt><dd class="x">${esc(f.answer ?? "no answer")}${f.tokens ? ` <span class="th-mini">after ${f.tokens.toLocaleString()} reasoning tokens</span>` : ""}</dd></dl>`;
+    if (f.others) {
+      const m = model(f.model);
+      body += `<div class="th-mini">${m.efforts.filter(e => f.others[e]).map(e => { const x = f.others[e]; return `${e}: <span style="color:${x[0] == null ? "var(--color-muted)" : x[1] ? "var(--th-right)" : "var(--th-wrong)"}">${esc(x[0] ?? "no answer")}</span>`; }).join(" · ")}</div>`;
+    }
+    for (const q of f.quotes || []) body += `<blockquote>${esc(q)}</blockquote>`;
+    if (f.tail) body += `<div class="th-mini">Last characters of a ${f.trace_chars.toLocaleString()}-character reasoning trace:</div><blockquote>${esc(f.tail)}</blockquote>`;
+    if (f.searches) body += `<div class="th-hops">${f.searches.map((s, i) => `<div><span class="th-mini">${i + 1}</span><span><code>${esc(s.query)}</code>${s.hits.length ? `<blockquote style="margin-top:4px">${marked(s.hits[0].snippet, f.gold[0])}</blockquote>` : ""}</span></div>`).join("")}</div>`;
+  }
+  return `<article class="th-card"><div class="k">${esc(KIND[f.kind])} · ${esc(mlabel)}</div><h3>${esc(f.title)}</h3>${body}<p class="cap">${esc(f.caption)}</p></article>`;
+}
+
+function drawData() {
+  const by = S.corpus_by_depth, max = Math.max(...Object.values(by));
+  $("#d-total").textContent = `${S.corpus_questions.toLocaleString()} questions in all.`;
+  $("#d-bars").innerHTML = Object.entries(by).map(([d, n]) => `<div class="br"><span>${d} hops</span><i style="width:${100*n/max}%"></i><span>${fmt(n)}</span></div>`).join("");
+}
+
+for (const btn of document.querySelectorAll(".th-copy")) {
+  btn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent); btn.textContent = "Copied"; }
+    catch { btn.textContent = "Select and copy"; }
+    setTimeout(() => btn.textContent = "Copy", 1600);
+  });
+}
+
+async function start() {
+  try { S = await getJSON(`${DATA}summary.json`); }
+  catch (e) { $("#m-grid").innerHTML = `<p class="th-progress">Could not load the results.</p>`; return; }
+  const opts = S.models.map(m => `<option value="${m.key}">${esc(m.label)}</option>`).join("");
+  $("#m-model").innerHTML = opts; $("#x-model").innerHTML = opts;
+  $("#e-model").innerHTML = S.models.filter(m => m.condition === "closed").map(m => `<option value="${m.key}">${esc(m.label)}</option>`).join("");
+  $("#x-hops").innerHTML += HOPS.map(h => `<option value="${h}">${h}</option>`).join("");
+  $("#x-dec").innerHTML += DECS.map(d => `<option value="${d}">${dec(d)}</option>`).join("");
+  try { const saved = JSON.parse(localStorage.getItem("tailhop-map") || "{}"); Object.assign(state, saved); } catch {}
+  if (!model(state.model)) state.model = "qwen";
+  $("#m-model").value = state.model; $("#m-metric").value = state.metric;
+  const save = () => { try { localStorage.setItem("tailhop-map", JSON.stringify(state)); } catch {} };
+  drawMap(); drawEffort(); drawData();
+
+  $("#m-model").addEventListener("change", e => { state.model = e.target.value; drawMap(); save(); });
+  $("#m-metric").addEventListener("change", e => { state.metric = e.target.value; drawMap(); save(); });
+  $("#m-effort").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.effort = b.dataset.e; drawMap(); save(); } });
+  $("#m-grid").addEventListener("click", e => {
+    const b = e.target.closest("button.th-cell"); if (!b) return;
+    $("#x-hops").value = b.dataset.h; $("#x-dec").value = b.dataset.d; $("#x-model").value = state.model;
+    $("#x-out").value = "all"; $("#x-q").value = "";
+    ex.open = null; drawList(); $("#explore").scrollIntoView();
+  });
+  $("#e-model").addEventListener("change", drawEffort);
+
+  for (const id of ["#x-hops", "#x-dec", "#x-model", "#x-out"]) $(id).addEventListener("change", () => { ex.open = null; drawList(); });
+  let t; $("#x-q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => drawList(), 250); });
+  $("#x-list").addEventListener("click", e => {
+    if (e.target.closest("a")) return;
+    const b = e.target.closest(".th-qrow>button"); if (!b) return;
+    ex.open = ex.open === b.dataset.id ? null : b.dataset.id; drawList(false);
+  });
+  $("#x-pager").addEventListener("click", e => {
+    if (e.target.id === "x-prev") ex.page--; else if (e.target.id === "x-next") ex.page++; else return;
+    ex.open = null; drawList(false); $("#x-list").scrollIntoView({block: "start"});
+  });
+  $("#x-rand").addEventListener("click", async () => {
+    await drawList();
+    if (!current.length) return;
+    const r = current[Math.floor(Math.random() * current.length)];
+    ex.page = Math.floor(current.indexOf(r) / ex.per); ex.open = r.id; await drawList(false);
+    document.querySelector(`.th-qrow>button[data-id="${CSS.escape(r.id)}"]`)?.scrollIntoView({block: "center"});
+  });
+  $("#x-hops").value = "2"; $("#x-out").value = "flip";
+  drawList();
+
+  try { const F = await getJSON(`${DATA}failures.json`); $("#f-cards").innerHTML = F.map(cardHTML).join(""); }
+  catch (e) { $("#f-cards").innerHTML = `<p class="th-progress">Could not load the examples.</p>`; }
+}
+start();
+}
+</script>
