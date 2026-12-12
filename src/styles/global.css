@@ -783,15 +783,16 @@ ol, ul { list-style: none; }
   margin: 0 auto;
 }
 
-.work-page-head {
+.page-head {
   max-width: 46rem;
   animation: rise-in 600ms var(--ease-out-expo) both;
 }
 
-.work-page-head .case-back { margin-bottom: var(--sp-10); }
+.page-head .case-back { margin-bottom: var(--sp-10); }
 
-/* Same voice as the home intro: light caps + short gold rule */
-.work-page-title {
+/* Page header shared by /work and /resume: same voice as the home
+   intro — light caps + short gold rule */
+.page-title {
   font-family: var(--font-display);
   font-weight: 300;
   font-size: clamp(2rem, 4.5vw, 3.25rem);
@@ -801,7 +802,7 @@ ol, ul { list-style: none; }
   color: var(--color-ink);
 }
 
-.work-page-title::after {
+.page-title::after {
   content: '';
   display: block;
   width: 40px;
@@ -810,7 +811,7 @@ ol, ul { list-style: none; }
   background: var(--color-accent);
 }
 
-.work-page-lede {
+.page-lede {
   margin-top: var(--sp-6);
   font-family: var(--font-body);
   font-size: 1.125rem;
@@ -851,7 +852,8 @@ ol, ul { list-style: none; }
 
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   RÉSUMÉ  (/resume)
+   RÉSUMÉ  (/resume) — page header, link row, then the
+   document as a plate under § The Document
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .resume-page {
@@ -860,100 +862,16 @@ ol, ul { list-style: none; }
   margin: 0 auto;
 }
 
-.resume-head {
-  max-width: 46rem;
-  margin-bottom: var(--sp-12);
-  animation: rise-in 700ms var(--ease-out-expo) 80ms both;
+.resume-section {
+  margin-top: var(--sp-16);
+  animation: rise-in 600ms var(--ease-out-expo) 120ms both;
 }
 
-.resume-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
+.resume-doc { margin: 0; }
 
-.resume-title {
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  line-height: 0.95;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
-  color: var(--color-ink);
-  text-wrap: balance;
-  margin: var(--sp-4) 0 var(--sp-5);
-}
-
-.resume-lede {
-  font-family: var(--font-body);
-  font-size: clamp(1rem, 1.5vw, 1.125rem);
-  line-height: 1.65;
-  color: var(--color-muted);
-  max-width: 48ch;
-  text-wrap: pretty;
-}
-
-.resume-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-4) var(--sp-6);
-  margin-top: var(--sp-8);
-}
-
-.resume-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  padding: 0.75rem 1.625rem;
-  background: var(--color-accent);
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  transition: background 200ms var(--ease-out-expo),
-              transform  200ms var(--ease-out-expo);
-}
-
-.resume-cta:hover { background: var(--color-accent-deep); transform: translateY(-1px); }
-.resume-cta svg { flex-shrink: 0; transition: transform 200ms var(--ease-out-expo); }
-.resume-cta:hover svg { transform: translateY(2px); }
-
-.resume-ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-  transition: color 200ms var(--ease-out-expo);
-}
-
-.resume-ghost:hover { color: var(--color-ink); }
-.resume-ghost svg { flex-shrink: 0; transition: transform 200ms var(--ease-out-expo); }
-.resume-ghost:hover svg { transform: translate(1px, -1px); }
-
-.resume-doc {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: rise-in 700ms var(--ease-out-expo) 200ms both;
-}
-
-/* The rendered page as a framed document sheet resting on the parchment. */
+/* The rendered page as a document sheet resting on the paper */
 .resume-sheet {
   position: relative;
-  width: 100%;
-  max-width: 50rem;
   background: #ffffff;
   border: 1px solid var(--color-hairline);
 }
@@ -962,25 +880,6 @@ ol, ul { list-style: none; }
   display: block;
   width: 100%;
   height: auto;
-}
-
-.resume-sheet .plate-corners {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.resume-cap {
-  font-family: var(--font-mono);
-  font-size: 0.5625rem;
-  letter-spacing: 0.06em;
-  line-height: 1.5;
-  color: var(--color-dim);
-  text-align: center;
-  margin-top: var(--sp-5);
-  max-width: 50rem;
 }
 
 
