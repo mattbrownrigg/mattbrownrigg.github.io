@@ -51,4 +51,6 @@ all 15,500 questions with each model's answers, and a hand-picked gallery of
 failures with excerpts of the models' own reasoning.
 
 > With Arda Uzunoğlu and Daniel Khashabi at Johns Hopkins University.
-> Explore the results at [TailHop](/tailhop/).
+> Explore the results at [TailHop](/tailhop/), get the
+> [dataset](https://huggingface.co/datasets/jhu-clsp/tailhop) on Hugging Face,
+> or read the [code](https://github.com/mattbrownrigg/comptail).
