@@ -10,7 +10,7 @@ summary: >-
   12-hop Wikidata questions, annotated with how popular every entity on the
   chain is, that separates how rare a question is from how many facts it
   composes.
-role: Lead researcher
+role: First Author
 stack:
   - Python
   - vLLM
@@ -50,6 +50,6 @@ Below are an accuracy map for every model and effort setting, all 15,500
 questions with each model's answers, and a hand-picked gallery of failures
 with excerpts of the models' own reasoning.
 
-> With Arda Uzunoğlu and Daniel Khashabi at Johns Hopkins University.
+> With [Arda Uzunoğlu](https://ardauzunoglu.github.io/) and [Daniel Khashabi](https://danielkhashabi.com/) at Johns Hopkins University.
 > Get the [dataset](https://huggingface.co/datasets/jhu-clsp/tailhop) on
 > Hugging Face, or read the [code](https://github.com/mattbrownrigg/comptail).
