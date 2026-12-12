@@ -3,11 +3,19 @@ import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
-import Plate from '../../components/Plate.astro';
 
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order,
 );
+
+const years = projects.map((p) => p.data.year);
+const span = `${Math.min(...years)}–${Math.max(...years)}`;
+
+// Two shelves, as on an academic page: research first, then the systems.
+const groups = [
+  { label: 'Research', items: projects.filter((p) => /research/i.test(p.data.category)) },
+  { label: 'Engineering', items: projects.filter((p) => !/research/i.test(p.data.category)) },
+].filter((g) => g.items.length > 0);
 ---
 
 <Layout
@@ -19,44 +27,49 @@ const projects = (await getCollection('projects')).sort(
   <main class="work-page">
     <header class="work-page-head">
       <a href="/" class="case-back">← Home</a>
-      <p class="work-page-kicker">{projects.length} projects</p>
       <h1 class="work-page-title">Work</h1>
+      <p class="intro-role">
+        <span class="prompt" aria-hidden="true">//</span>{projects.length} projects · {span}
+      </p>
       <p class="work-page-lede">
-        Research and systems, across separate disciplines. Each project opens to
+        Research and systems, across separate disciplines. Each entry opens to
         a short case study.
       </p>
     </header>
 
-    <ol class="gallery" role="list">
-      {
-        projects.map((p) => {
-          const num = String(p.data.order).padStart(2, '0');
-          return (
-            <li class="gallery-item">
-              <a class="gallery-link" href={`/work/${p.id}/`}>
-                <div class="gallery-thumb">
-                  <Plate
-                    caption={`${p.data.title} — preview`}
-                    src={p.data.cover}
-                    index={p.data.order - 1}
-                    showCaption={false}
-                  />
-                </div>
-                <div class="gallery-meta">
-                  <span class="gallery-num">fol. {num}</span>
-                  <h2 class="gallery-title">{p.data.shortTitle ?? p.data.title}</h2>
-                  <p class="gallery-blurb">{p.data.blurb}</p>
-                  <span class="gallery-tags">
-                    <span class="gallery-cat">{p.data.category}</span>
-                    <span class="gallery-year">{p.data.year}</span>
+    {
+      groups.map((g) => (
+        <section class="home-section work-group" aria-label={g.label}>
+          <h2 class="section-label section-label--mark">
+            <span class="section-mark" aria-hidden="true">§</span>
+            {g.label}
+          </h2>
+          <ol class="work-list" role="list">
+            {g.items.map((p) => (
+              <li class="work-item">
+                <a href={`/work/${p.id}/`} class="work-link work-link--full">
+                  <span class="work-folio" aria-hidden="true">
+                    fol. {String(p.data.order).padStart(2, '0')}
                   </span>
-                </div>
-              </a>
-            </li>
-          );
-        })
-      }
-    </ol>
+                  <span class="work-title">{p.data.title}</span>
+                  <span class="work-year">{p.data.year}</span>
+                  <span class="work-blurb">
+                    {p.data.summary}
+                    {p.data.stack.length > 0 && (
+                      <span class="work-stack">{p.data.stack.join(' · ')}</span>
+                    )}
+                  </span>
+                  <span class="work-category">
+                    <span>{p.data.category}</span>
+                    {p.data.role && <span class="work-role">{p.data.role}</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    }
   </main>
 
   <SiteFooter />

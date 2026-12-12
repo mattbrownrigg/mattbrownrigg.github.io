@@ -5,7 +5,7 @@ import { glob } from 'astro/loaders';
    PROJECTS COLLECTION
    One markdown file per project in src/content/projects/.
    The frontmatter below is the single source of truth for the
-   home "Selected Work" index, the /work gallery, and each
+   home "Selected Work" index, the /work index, and each
    /work/[slug] case-study page.
 
    Adding a real screenshot later:
@@ -26,7 +26,7 @@ const projects = defineCollection({
       order: z.number().int().positive(),
       category: z.string(),
       year: z.number().int(),
-      /** One sentence — used on the gallery and the home index hover. */
+      /** One sentence — used on the home "Selected Work" list. */
       blurb: z.string(),
       /** Longer one/two-line summary for the case-study hero. */
       summary: z.string(),

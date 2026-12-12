@@ -58,5 +58,12 @@ const fig = String(index + 1).padStart(2, '0');
       <path d="M86 98 L98 98 L98 86" />
     </svg>
   </div>
-  {showCaption && <figcaption class="plate-cap">{caption}</figcaption>}
+  {
+    showCaption && (
+      <figcaption class="plate-cap">
+        <span class="plate-cap-label">Fig. {index + 1}</span>
+        {caption}
+      </figcaption>
+    )
+  }
 </figure>
