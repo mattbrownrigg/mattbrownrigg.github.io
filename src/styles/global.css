@@ -711,6 +711,106 @@ ol, ul { list-style: none; }
 
 .plate-img { width: 100%; height: 100%; object-fit: cover; }
 
+/* Click-to-enlarge: the image is the button */
+.plate-zoom {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.plate-zoom .plate-img { transition: transform 400ms var(--ease-out-expo); }
+.plate-zoom:hover .plate-img { transform: scale(1.015); }
+.plate-zoom:focus-visible { outline-offset: -4px; }
+
+html:has(.plate-dialog[open]) { overflow: hidden; }
+
+.plate-dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: calc(var(--sp-4) * 2 + 2rem) var(--page-pad) var(--sp-6);  /* top clears the close button */
+  border: 0;
+  background: transparent;
+  color: var(--color-dark-ink);
+  cursor: zoom-out;
+}
+
+.plate-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  animation: plate-dialog-in 300ms var(--ease-out-expo) both;
+}
+
+.plate-dialog::backdrop {
+  background: oklch(0.17 0.035 185 / 0.97);   /* --color-dark-bg */
+  backdrop-filter: blur(6px);
+}
+
+.plate-dialog-img {
+  display: block;
+  min-height: 0;
+  max-width: min(100%, 96rem);
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  background: #fff;
+  box-shadow: 0 1.5rem 4rem oklch(0 0 0 / 0.4);
+}
+
+.plate-dialog-cap {
+  flex: none;
+  max-width: 60rem;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: pretty;
+  color: var(--color-dark-muted);
+}
+
+.plate-dialog-cap .plate-cap-label { color: var(--color-dark-ink); }
+
+.plate-dialog-close {
+  position: absolute;
+  top: var(--sp-4);
+  right: var(--page-pad);
+  padding: var(--sp-2) 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-dark-ink);
+  cursor: pointer;
+}
+
+.plate-dialog-close:hover { color: var(--color-accent); }
+
+@keyframes plate-dialog-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-zoom .plate-img { transition: none; }
+  .plate-zoom:hover .plate-img { transform: none; }
+  .plate-dialog[open] { animation: none; }
+}
+
 .plate-empty {
   position: absolute;
   inset: 0;

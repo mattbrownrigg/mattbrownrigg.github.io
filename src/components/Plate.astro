@@ -4,8 +4,10 @@
    With `src`: renders the optimized screenshot.
    Without `src`: renders an on-brand placeholder plate (a designed
    frame awaiting a capture), never a broken-image box.
+   A plate with `src` opens a larger copy in a modal on click;
+   Esc, the close button or a click anywhere dismisses it.
    ────────────────────────────────────────────────────────────── */
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Contours from './Contours.astro';
 
 interface Props {
@@ -25,20 +27,31 @@ const {
   showCaption = true,
 } = Astro.props;
 const fig = String(index + 1).padStart(2, '0');
+const full = src
+  ? await getImage({ src, width: Math.min(src.width, 2400), format: 'webp' })
+  : null;
 ---
 
 <figure class="plate">
   <div class="plate-frame">
     {
       src ? (
-        <Image
-          src={src}
-          alt={caption}
-          class="plate-img"
-          widths={[480, 800, 1200]}
-          sizes="(max-width: 720px) 92vw, 640px"
-          loading={eager ? 'eager' : 'lazy'}
-        />
+        <button
+          type="button"
+          class="plate-zoom"
+          data-plate-open
+          aria-haspopup="dialog"
+          aria-label={`Enlarge figure ${index + 1}`}
+        >
+          <Image
+            src={src}
+            alt={caption}
+            class="plate-img"
+            widths={[480, 800, 1200]}
+            sizes="(max-width: 720px) 92vw, 640px"
+            loading={eager ? 'eager' : 'lazy'}
+          />
+        </button>
       ) : (
         <div class="plate-empty">
           <Contours class="plate-contours" rings={6} baseR={26} gap={24} />
@@ -66,4 +79,36 @@ const fig = String(index + 1).padStart(2, '0');
       </figcaption>
     )
   }
+  {
+    full && (
+      <dialog class="plate-dialog" aria-label={`Figure ${index + 1}: ${caption}`}>
+        <button type="button" class="plate-dialog-close" aria-label="Close">
+          Close ×
+        </button>
+        <img
+          src={full.src}
+          alt={caption}
+          width={full.attributes.width}
+          height={full.attributes.height}
+          class="plate-dialog-img"
+          loading="lazy"
+          decoding="async"
+        />
+        <p class="plate-dialog-cap">
+          <span class="plate-cap-label">Fig. {index + 1}</span>
+          {caption}
+        </p>
+      </dialog>
+    )
+  }
 </figure>
+
+<script>
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-plate-open]')) {
+    const dialog = btn.closest('.plate')?.querySelector('dialog');
+    if (!dialog) continue;
+    btn.addEventListener('click', () => dialog.showModal());
+    // Any click inside the open modal (image, backdrop, close button) dismisses it.
+    dialog.addEventListener('click', () => dialog.close());
+  }
+</script>
