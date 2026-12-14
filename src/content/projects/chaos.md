@@ -10,7 +10,7 @@ summary: >-
   A first-principles database linking disordered high-entropy oxide ensembles
   with 96,000+ ordered binary and ternary reference oxides, searchable through
   an extended AFLUX API or in plain language through CHAOS-Agent.
-role: Co-Author
+role: Co-First Author
 stack:
   - C++
   - SQLite
@@ -92,7 +92,7 @@ same API, **CHAOS-Agent** answers questions in plain language through a Model
 Context Protocol server: with database access, every model tested passed some
 first-attempt searches; without it, none passed any.
 
-On the paper I am a **co-author**, contributing equally with Jiayue Hu and
+On the paper I am a **co-first author**, contributing equally with Jiayue Hu and
 Shao-Yu Tseng. With them I built the CHAOS infrastructure, and I built the
 search API and the data services behind it.
 
