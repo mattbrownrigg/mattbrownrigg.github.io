@@ -2,7 +2,7 @@
 title: Combinatorial High-throughput Analysis & Optimization for Synthesis
 shortTitle: CHAOS
 order: 4
-category: Database Engineering
+category: Materials Research
 year: 2024
 draft: false
 blurb: A first-principles database that pairs disordered high-entropy oxides with the ordered phases they compete against.
